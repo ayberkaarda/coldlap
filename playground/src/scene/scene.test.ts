@@ -8,6 +8,7 @@ import { shadowOutlines } from "./kart-shadow.ts";
 import { RecordedLap } from "./lap.ts";
 import { mapScale, rideLayout, scaleFor } from "./layout.ts";
 import { boundsOf, centred, liftPose, placePose, toScene, toTrack } from "./placement.ts";
+import { FLAG_HIGH } from "./props.ts";
 import { SceneRoad } from "./road.ts";
 import { placeSigns, type SignRoom } from "./signs.ts";
 
@@ -85,6 +86,25 @@ describe("placement", () => {
   test("the car stays above the panel on a phone", () => {
     const { focal, centreY } = rideLayout("tall", 360, 640, 290);
     expect(centreY + 0.165 * focal).toBeLessThan(640 - 290);
+  });
+
+  test("the horizon lies below the text in a low window", () => {
+    for (const height of [390, 430, 582, 900]) {
+      const { focal, centreY, pitch } = rideLayout("wide", 1200, height);
+      expect(centreY - focal * Math.tan(pitch)).toBeGreaterThan(171);
+      expect(centreY + 0.165 * focal).toBeLessThan(height);
+    }
+  });
+
+  test.each(["wide", "tall"] as const)("the start flags stay below the horizon, %s", (setting) => {
+    const [width, height] = setting === "wide" ? [1280, 632] : [390, 844];
+    const { focal, centreY, pitch, distance } = rideLayout(setting, width, height);
+    const camera = new Camera()
+      .place(0, 0, 0.42 + Math.sin(pitch) * distance, 0, pitch)
+      .lens(focal, width / 2, centreY);
+    for (const ahead of [2, 5, 20, 100]) {
+      expect(camera.project(ahead, 3, FLAG_HIGH)[1]).toBeGreaterThan(camera.horizon);
+    }
   });
 
   test.each([

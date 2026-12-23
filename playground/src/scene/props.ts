@@ -39,10 +39,12 @@ export function drawPost({ c, camera, closeness }: Frame, { x, y }: Post, depth:
 }
 
 const GATE_NODE = 2;
-const FLAG_LOW = 1.55;
-const FLAG_HIGH = 2.35;
+const FLAG_LOW = 0.68;
+/** Lower than the camera behind the car, so the flags stay below the horizon and the text. */
+export const FLAG_HIGH = 1.36;
 const FLAG_ROWS = 3;
 const FLAG_COLUMNS = 5;
+const FLAG_SQUARE = 0.21;
 
 /** The two flags at the start line, left and right of the road. */
 export function gatePlaces(road: SceneRoad): Spot[] {
@@ -53,8 +55,8 @@ export function gatePlaces(road: SceneRoad): Spot[] {
 export function addGateShadow({ c, camera }: Frame, places: readonly Spot[]): void {
   const w = 0.05;
   for (const [x, y] of places) {
-    const endX = x + SHADOW_X * 2.4;
-    const endY = y + SHADOW_Y * 2.4;
+    const endX = x + SHADOW_X * FLAG_HIGH;
+    const endY = y + SHADOW_Y * FLAG_HIGH;
     polygon(c, camera, [
       [x - w, y + w, 0],
       [x + w, y - w, 0],
@@ -71,7 +73,7 @@ export function drawGate({ c, camera }: Frame, road: SceneRoad, places: readonly
   places.forEach(([x, y], side) => {
     const foot = camera.project(x, y, 0);
     if (foot[2] < 0.8) return;
-    const top = camera.project(x, y, FLAG_HIGH + 0.08);
+    const top = camera.project(x, y, FLAG_HIGH + 0.06);
     c.strokeStyle = "#3c444c";
     c.lineWidth = Math.max(1, (0.055 * camera.focal) / foot[2]);
     c.beginPath();
@@ -81,7 +83,7 @@ export function drawGate({ c, camera }: Frame, road: SceneRoad, places: readonly
     const away = side === 0 ? -1 : 1;
     const at = (column: number, row: number): Spot => {
       const wave = still ? 0 : 0.05 * column * Math.sin(time * 6 - column * 1.3 + side);
-      const out = away * column * 0.24;
+      const out = away * column * FLAG_SQUARE;
       return [
         x - tangentY * out + tangentX * wave,
         y + tangentX * out + tangentY * wave,
