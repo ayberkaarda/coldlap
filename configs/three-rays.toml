@@ -1,0 +1,8 @@
+# Ablation: three distances (left, ahead, right) instead of nine.
+decisions = 60_000_000
+
+[driving]
+hidden_inputs = [
+  "distance_-60", "distance_-35", "distance_-15",
+  "distance_+15", "distance_+35", "distance_+60",
+]

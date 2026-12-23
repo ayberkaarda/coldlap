@@ -1,0 +1,5 @@
+# Ablation: all tracks are open from the first round.
+decisions = 60_000_000
+
+[driving.curriculum]
+start = 1.0

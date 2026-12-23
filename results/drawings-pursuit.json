@@ -1,0 +1,190 @@
+{
+ "name": "Hand-written driver",
+ "tracks": "drawing",
+ "seeds": [
+  0
+ ],
+ "decisions": 0,
+ "all": {
+  "name": "all",
+  "tracks": 50,
+  "finishing_rate": {
+   "median": 1.0,
+   "lowest": 1.0,
+   "highest": 1.0
+  },
+  "lap_gap": {
+   "median": null,
+   "lowest": null,
+   "highest": null
+  },
+  "distance_to_failure": {
+   "median": null,
+   "lowest": null,
+   "highest": null
+  }
+ },
+ "bands": [
+  {
+   "name": "0 to 6",
+   "tracks": 1,
+   "finishing_rate": {
+    "median": 1.0,
+    "lowest": 1.0,
+    "highest": 1.0
+   },
+   "lap_gap": {
+    "median": null,
+    "lowest": null,
+    "highest": null
+   },
+   "distance_to_failure": {
+    "median": null,
+    "lowest": null,
+    "highest": null
+   }
+  },
+  {
+   "name": "6 to 9",
+   "tracks": 19,
+   "finishing_rate": {
+    "median": 1.0,
+    "lowest": 1.0,
+    "highest": 1.0
+   },
+   "lap_gap": {
+    "median": null,
+    "lowest": null,
+    "highest": null
+   },
+   "distance_to_failure": {
+    "median": null,
+    "lowest": null,
+    "highest": null
+   }
+  },
+  {
+   "name": "9 to 14",
+   "tracks": 19,
+   "finishing_rate": {
+    "median": 1.0,
+    "lowest": 1.0,
+    "highest": 1.0
+   },
+   "lap_gap": {
+    "median": null,
+    "lowest": null,
+    "highest": null
+   },
+   "distance_to_failure": {
+    "median": null,
+    "lowest": null,
+    "highest": null
+   }
+  },
+  {
+   "name": "14 and more",
+   "tracks": 11,
+   "finishing_rate": {
+    "median": 1.0,
+    "lowest": 1.0,
+    "highest": 1.0
+   },
+   "lap_gap": {
+    "median": null,
+    "lowest": null,
+    "highest": null
+   },
+   "distance_to_failure": {
+    "median": null,
+    "lowest": null,
+    "highest": null
+   }
+  }
+ ],
+ "failures": [],
+ "lap_times": [
+  [
+   30.239,
+   20.34,
+   17.0,
+   27.205,
+   19.998,
+   27.642,
+   21.188,
+   19.784,
+   13.95,
+   23.306,
+   17.835,
+   24.589,
+   39.464,
+   19.362,
+   27.126,
+   14.241,
+   17.141,
+   15.127,
+   21.133,
+   19.175,
+   21.621,
+   22.414,
+   20.496,
+   26.989,
+   30.156,
+   21.443,
+   28.141,
+   20.74,
+   12.969,
+   49.142,
+   28.459,
+   19.095,
+   35.238,
+   29.613,
+   24.69,
+   22.743,
+   26.912,
+   17.907,
+   15.858,
+   15.831,
+   20.058,
+   14.687,
+   45.811,
+   11.067,
+   45.507,
+   10.832,
+   21.133,
+   22.969,
+   26.762,
+   33.319
+  ]
+ ],
+ "policy_origins": [
+  {
+   "commit": "3b3f66b7095ce82814b8c63589c7e0e3fe2cd40c",
+   "modified": false,
+   "system": "Windows 11",
+   "processor": "AMD Ryzen 5 7600 6-Core Processor",
+   "logical_processors": 12,
+   "python": "3.13.18",
+   "packages": {
+    "numpy": "2.5.5",
+    "numba": "0.68.1",
+    "torch": "2.16.0+cpu",
+    "scipy": "1.18.1"
+   }
+  }
+ ],
+ "origin": {
+  "commit": "3b3f66b7095ce82814b8c63589c7e0e3fe2cd40c",
+  "modified": false,
+  "system": "Windows 11",
+  "processor": "AMD Ryzen 5 7600 6-Core Processor",
+  "logical_processors": 12,
+  "python": "3.13.18",
+  "packages": {
+   "numpy": "2.5.5",
+   "numba": "0.68.1",
+   "torch": "2.16.0+cpu",
+   "scipy": "1.18.1"
+  }
+ }
+}

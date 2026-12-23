@@ -8,7 +8,9 @@ import typer
 
 from coldlap import __version__, provenance
 from coldlap.bench import simulator_speed
-from coldlap.evaluate.study import Entry, run_study, table
+from coldlap.compiled import Floats
+from coldlap.evaluate.figures import drawing_sheet, failure_gallery, learning_curves, read_curve
+from coldlap.evaluate.study import Entry, Study, run_study, table
 from coldlap.export.golden import write_golden, write_policy_golden
 from coldlap.export.site import export_site
 from coldlap.learn import training
@@ -105,8 +107,12 @@ def evaluate(
     baseline: Annotated[Baseline | None, typer.Option(help="Instead of policies.")] = None,
     name: Annotated[str, typer.Option(help="Name of the result.")] = "policies",
     output: Annotated[Path | None, typer.Option(help="JSON file for the result.")] = None,
+    gallery: Annotated[
+        Path | None, typer.Option(help="SVG file for the worst tracks, or for all drawings.")
+    ] = None,
 ) -> None:
     """Drive one lap per track with every policy and summarise the results."""
+    strokes: list[Floats] | None = None
     if split is Split.DRAWING:
         strokes, refused = drawings(tracks)
         repaired = [repair(stroke).track for stroke in strokes]
@@ -145,6 +151,37 @@ def evaluate(
     typer.echo(table([result]))
     if output is not None:
         output.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8", newline="\n")
+    if gallery is not None:
+        picture = (
+            failure_gallery(result, chosen.tracks)
+            if strokes is None
+            else drawing_sheet(result, strokes, chosen.tracks)
+        )
+        gallery.write_text(picture, encoding="utf-8", newline="\n")
+
+
+@app.command()
+def compare(
+    results: Annotated[list[Path], typer.Argument(exists=True, dir_okay=False)],
+    bands: Annotated[bool, typer.Option(help="Also show the results by difficulty.")] = False,
+) -> None:
+    """Print stored results as one Markdown table."""
+    studies = [Study.model_validate_json(file.read_text(encoding="utf-8")) for file in results]
+    if len({(one.tracks, one.all.tracks) for one in studies}) > 1:
+        raise typer.BadParameter("the results belong to different sets of tracks")
+    typer.echo(
+        table(studies if bands else [one.model_copy(update={"bands": ()}) for one in studies])
+    )
+
+
+@app.command()
+def curves(
+    runs: Annotated[list[Path], typer.Argument(exists=True, file_okay=False)],
+    output: Annotated[Path, typer.Option(help="SVG file.")],
+) -> None:
+    """Draw how the finishing rate grew during several trainings."""
+    read = [read_curve(run) for run in runs]
+    output.write_text(learning_curves(read), encoding="utf-8", newline="\n")
 
 
 @app.command()

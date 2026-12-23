@@ -1,0 +1,5 @@
+# Ablation: the policy does not know how the road bends ahead. It has only the distances.
+decisions = 60_000_000
+
+[driving]
+hidden_inputs = ["curvature"]

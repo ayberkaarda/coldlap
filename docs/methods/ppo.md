@@ -36,7 +36,9 @@ The policy decides 20 times per second and holds each action for two time steps.
 
 **Reward** per decision: 0.1 per metre along the centre line, −5 for leaving the road, and a small price for moving the steering command. Progress is signed, so driving back and forth earns nothing. Tests check that waiting, circling on the spot and crashing earn less than slow honest driving.
 
-**Curriculum:** the training tracks are sorted by measured difficulty. Cars start on the easiest part of them, and more are opened while enough episodes end without a failure.
+A second reward also charges for sliding, which is asking for more grip than there is. With five seeds each, the two could not be told apart on the validation tracks (98.0 % and 97.0 % finished, laps 8.4 % and 8.6 % slower than the reference), so the simpler one is used. A third one, with −20 instead of −5 for leaving the road, was tried with one seed: 96.0 % and 10.3 %. The full comparison is in [results.md](../results.md).
+
+**Curriculum:** the training tracks are sorted by measured difficulty. Cars start on the easiest part of them, and more are opened while enough episodes end without a failure. A training without it did as well within the spread of the seeds.
 
 Every seed trains on its own 4,096 tracks and starts at random places. Validation tracks are used to watch the training and to compare settings. Test tracks are used once, at the end.
 
