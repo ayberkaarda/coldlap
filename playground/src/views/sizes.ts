@@ -34,6 +34,9 @@ export function miniMapFor(size: PageSize): MiniMap {
   return { right: 40, top: 26, width: 150, height: 96, line: 5 };
 }
 
+/** Height of the panel on a phone without its drawing area. */
+export const RIDE_PANEL = 215;
+
 /** Distance of the figures from the right edge: they stand beside the small map. */
 export function figuresRight(size: PageSize): number {
   const map = miniMapFor(size);
