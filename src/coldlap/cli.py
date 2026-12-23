@@ -9,6 +9,7 @@ import typer
 from coldlap import __version__, provenance
 from coldlap.bench import simulator_speed
 from coldlap.evaluate.study import Entry, run_study, table
+from coldlap.export.golden import write_golden, write_policy_golden
 from coldlap.learn import training
 from coldlap.reference.drivers import baseline_driver
 from coldlap.reference.times import ReferenceTimes
@@ -167,3 +168,16 @@ def reference(
     typer.echo(f"references       {found} of {tracks}, {first} with the first attempt")
     typer.echo(f"solver failures  {result.unsolved}")
     typer.echo(f"rejected laps    {result.rejected}")
+
+
+@app.command()
+def golden(
+    folder: Annotated[Path, typer.Argument()] = Path("golden"),
+    policy: Annotated[Path | None, typer.Option(help="Stored policy for the policy files.")] = None,
+) -> None:
+    """Write the vectors that keep the simulators in both languages equal."""
+    write_golden(folder / "simulator.json")
+    if policy is not None:
+        write_policy_golden(folder, training.load_policy(policy))
+    for file in sorted(folder.iterdir()):
+        typer.echo(f"{file.name}  {file.stat().st_size:,} bytes")
