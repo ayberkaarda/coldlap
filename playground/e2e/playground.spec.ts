@@ -34,6 +34,13 @@ test("drives a road from the small drawing area, and its link opens the same roa
   await expect(other.getByText(/^Araba, turu/)).toHaveText(lap ?? "");
 });
 
+test("takes a stroke that starts before the map has opened", async ({ page }) => {
+  await open(page);
+  await button(page, /^(Büyük haritada çiz|Kendi yolunu çiz)/).click();
+  await draw(page, line(whole(page)));
+  await expect(title(page)).toHaveText("Senin yolun", { timeout: 15_000 });
+});
+
 test("keeps a refused line, says why, and repairs it with points", async ({ page }) => {
   await open(page);
   await openMap(page);

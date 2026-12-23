@@ -141,6 +141,11 @@ export class RideScene implements Painter {
     this.#height = 0;
   }
 
+  /** Ends the flight up to the map at once, because the visitor is already drawing. */
+  landOnMap(): void {
+    if (this.#goal === 0) this.#height = 0;
+  }
+
   showRoad(options: { readonly afterDrawing: boolean }): void {
     this.#goal = 1;
     if (prefersStill()) this.#height = 1;
