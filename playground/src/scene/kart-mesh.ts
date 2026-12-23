@@ -15,6 +15,8 @@ export interface Face {
   readonly open: boolean;
   /** Draws the face earlier or later than its distance says. */
   readonly bias: number;
+  /** All corners of the closed part that the face belongs to. `null` if light falls through it. */
+  readonly body: readonly Spot[] | null;
 }
 
 interface Plate {
@@ -50,9 +52,11 @@ function middleOf(spots: readonly Spot[]): Spot {
   return scaled(sum, 1 / spots.length);
 }
 
-/** Turns the plates of one closed part into faces that know their outer side. */
-function part(plates: readonly Plate[]): Face[] {
-  const centre = middleOf(plates.flatMap((plate) => plate.corners));
+/** Turns the plates of one part into faces that know their outer side. */
+function part(plates: readonly Plate[], closed = true): Face[] {
+  const spots = plates.flatMap((plate) => plate.corners);
+  const centre = middleOf(spots);
+  const body = closed ? spots : null;
   return plates.map(({ corners, colour, open = false, bias = 0 }) => {
     const middle = middleOf(corners);
     const first = corners[0]!;
@@ -72,6 +76,7 @@ function part(plates: readonly Plate[]): Face[] {
       size: Math.sqrt(size / 2),
       open,
       bias,
+      body,
     };
   });
 }
@@ -187,7 +192,7 @@ function steeringWheel(steer: number, simple: boolean): Face[] {
     open: true,
     bias: 0.3,
   };
-  return part([...rim, spoke]);
+  return part([...rim, spoke], false);
 }
 
 function sidePods(paint: Colour): Face[] {

@@ -2,6 +2,9 @@ import { describe, expect, test, vi } from "vitest";
 import { lapWith, oval } from "../testing.ts";
 import { Camera, polygon, type Spot } from "./camera.ts";
 import { Clock } from "./clock.ts";
+import { SHADOW_X, SHADOW_Y } from "./frame.ts";
+import { kartFaces } from "./kart-mesh.ts";
+import { shadowOutlines } from "./kart-shadow.ts";
 import { RecordedLap } from "./lap.ts";
 import { mapScale, rideLayout, scaleFor } from "./layout.ts";
 import { boundsOf, centred, liftPose, placePose, toScene, toTrack } from "./placement.ts";
@@ -130,6 +133,29 @@ describe("shapes on the canvas", () => {
     place.forEach((value, i) => {
       expect(value).toBeCloseTo(same[i] ?? NaN, 8);
     });
+  });
+
+  test("the outlines of a shadow enclose the shadow of every corner of the kart", () => {
+    const faces = kartFaces([180, 40, 30], 0.2, false);
+    for (const heading of [0, 1, 2.5, -2]) {
+      const [cos, sin] = [Math.cos(heading), Math.sin(heading)];
+      const fall = ([x, y, z]: Spot) =>
+        [x + z * (SHADOW_X * cos + SHADOW_Y * sin), y + z * (SHADOW_Y * cos - SHADOW_X * sin)] as const;
+      const outlines = shadowOutlines(faces, heading).map((outline) => outline.map(fall));
+      expect(outlines.flat().length).toBeLessThan(faces.flatMap(({ corners }) => corners).length / 3);
+      const missed = faces
+        .filter(({ body }) => body !== null)
+        .flatMap(({ corners }) => corners.map(fall))
+        .filter(([x, y]) => {
+          return !outlines.some((outline) =>
+            outline.every(([ax, ay], i) => {
+              const [bx, by] = outline[(i + 1) % outline.length] ?? [ax, ay];
+              return (bx - ax) * (y - ay) - (by - ay) * (x - ax) > -0.02;
+            }),
+          );
+        });
+      expect(missed).toEqual([]);
+    }
   });
 });
 

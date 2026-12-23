@@ -1,9 +1,10 @@
 /** Draws the kart and its shadow. */
 
 import type { Pose } from "../replay/pose.ts";
-import { polygon, shadowPolygon, type Spot } from "./camera.ts";
+import { polygon, type Projected, type Spot } from "./camera.ts";
 import { hazeAt, SHADOW_X, SHADOW_Y, SUN, type Frame } from "./frame.ts";
 import { kartFaces, type Face } from "./kart-mesh.ts";
+import { shadowOutlines } from "./kart-shadow.ts";
 import { blend, clamp, css, type Colour } from "./maths.ts";
 import { HAZE } from "./palette.ts";
 
@@ -18,6 +19,8 @@ export interface KartView {
 
 const NEAREST = 1.1;
 const FARTHEST = 110;
+/** Metres from the middle of the car to its farthest corner. */
+const LONGEST = 1.5;
 /** Distance beyond which small faces are left out, and up to which the shadow has every part. */
 const FULL_KART = [16, 11, 8] as const;
 const FULL_SHADOW = [18, 7, 0] as const;
@@ -51,7 +54,9 @@ export function addKartShadow(frame: Frame, kart: KartView): void {
     return [x + z * SHADOW_X, y + z * SHADOW_Y, 0];
   };
   if (kart.depth < FULL_SHADOW[detail]) {
-    for (const face of facesOf(kart)) shadowPolygon(c, camera, face.corners.map(fall));
+    for (const outline of shadowOutlines(facesOf(kart), kart.pose.heading)) {
+      polygon(c, camera, outline.map(fall));
+    }
     return;
   }
   for (const [x0, x1, y0, y1, height] of ROUGH_SHADOW) {
@@ -67,10 +72,31 @@ export function addKartShadow(frame: Frame, kart: KartView): void {
   }
 }
 
+/**
+ * Adds a face, larger by `margin` pixels. That closes the thin gaps between neighbouring faces as
+ * an outline does, but an outline for each face of many cars takes too long.
+ */
+function addFace(c: CanvasPath, places: readonly Projected[], margin: number): void {
+  let middleX = 0;
+  let middleY = 0;
+  for (const [x, y] of places) {
+    middleX += x / places.length;
+    middleY += y / places.length;
+  }
+  for (const [x, y] of places) {
+    const away = margin === 0 ? 0 : margin / Math.max(1, Math.hypot(x - middleX, y - middleY));
+    c.lineTo(x + (x - middleX) * away, y + (y - middleY) * away);
+  }
+  c.closePath();
+}
+
 export function drawKart(frame: Frame, kart: KartView): void {
-  const { c, camera, detail, closeness } = frame;
-  const { pose, depth } = kart;
+  const { c, camera, detail, closeness, width } = frame;
+  const { pose, depth, simple } = kart;
   if (depth < NEAREST || depth > FARTHEST) return;
+  const middle = camera.project(pose.x, pose.y, 0.2);
+  const reach = (LONGEST * camera.focal) / Math.max(NEAREST, depth - LONGEST);
+  if (middle[0] < -reach || middle[0] > width + reach) return;
   const cos = Math.cos(pose.heading);
   const sin = Math.sin(pose.heading);
   const toKart = (x: number, y: number): [number, number] => [x * cos + y * sin, y * cos - x * sin];
@@ -92,11 +118,12 @@ export function drawKart(frame: Frame, kart: KartView): void {
   }
   visible.sort((a, b) => b.order - a.order);
 
-  const place = toWorld(kart);
+  const project = camera.forBody(pose.x, pose.y, pose.heading);
   const haze = hazeAt(depth) * closeness;
+  const line = Math.min(1, 0.01 * pixelsPerMetre);
   c.save();
   c.globalAlpha *= kart.opacity;
-  c.lineWidth = Math.min(1, 0.01 * pixelsPerMetre);
+  c.lineWidth = line;
   for (const { face } of visible) {
     const { normal } = face;
     const lit = Math.max(0, normal[0] * sunX + normal[1] * sunY + normal[2] * SUN[2]);
@@ -108,16 +135,12 @@ export function drawKart(frame: Frame, kart: KartView): void {
       Math.min(255, blue * light * 1.02),
     ];
     const colour = css(blend(shaded, HAZE, haze));
+    const places = face.corners.map(project);
     c.beginPath();
-    for (const corner of face.corners) {
-      const [x, y, z] = place(corner);
-      const at = camera.project(x, y, z);
-      c.lineTo(at[0], at[1]);
-    }
-    c.closePath();
+    addFace(c, places, simple && !far ? line / 2 : 0);
     c.fillStyle = colour;
     c.fill();
-    if (!far) {
+    if (!simple && !far) {
       // Closes the thin gaps between neighbouring faces.
       c.strokeStyle = colour;
       c.stroke();
