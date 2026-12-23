@@ -1,0 +1,71 @@
+{
+ "format": 1,
+ "tracks": 200,
+ "stages": [
+  {
+   "file": "stage-00.onnx",
+   "decisions": 0,
+   "finished": 0
+  },
+  {
+   "file": "stage-01.onnx",
+   "decisions": 32768,
+   "finished": 0
+  },
+  {
+   "file": "stage-02.onnx",
+   "decisions": 65536,
+   "finished": 0
+  },
+  {
+   "file": "stage-03.onnx",
+   "decisions": 163840,
+   "finished": 0
+  },
+  {
+   "file": "stage-04.onnx",
+   "decisions": 294912,
+   "finished": 30
+  },
+  {
+   "file": "stage-05.onnx",
+   "decisions": 557056,
+   "finished": 39
+  },
+  {
+   "file": "stage-06.onnx",
+   "decisions": 1015808,
+   "finished": 28
+  },
+  {
+   "file": "stage-07.onnx",
+   "decisions": 1835008,
+   "finished": 93
+  },
+  {
+   "file": "stage-08.onnx",
+   "decisions": 3309568,
+   "finished": 166
+  },
+  {
+   "file": "stage-09.onnx",
+   "decisions": 5931008,
+   "finished": 192
+  },
+  {
+   "file": "stage-10.onnx",
+   "decisions": 10584064,
+   "finished": 178
+  },
+  {
+   "file": "stage-11.onnx",
+   "decisions": 18874368,
+   "finished": 194
+  }
+ ],
+ "examples": [
+  "example-20.bin",
+  "example-148.bin",
+  "example-40.bin"
+ ]
+}
