@@ -12,6 +12,8 @@ The simulator exists in Python (`src/coldlap/sim`) and in TypeScript (`playgroun
 
 The largest allowed difference is 1e-9 (metres, radians or metres per second) for each value. The comparison runs in Node.js, Chromium and Firefox. A test in Python fails if the file is older than the physics.
 
+Python on Linux and Windows once disagreed about the segment next to the car. On the outside of a bend, the nearest point of the centre line is often a node, and a node belongs to two segments at exactly the same distance. Both simulators now take the first of them unless the second is nearer by a margin.
+
 Whole laps are not compared step by step, because a control loop amplifies differences in the last digit. One stored lap has to end the same way in both languages, with lap times less than 0.05 s apart.
 
 ## The policy

@@ -9,6 +9,7 @@ from hypothesis import strategies as st
 from coldlap.compiled import Floats
 from coldlap.sim import road, vehicle
 from coldlap.sim.batch import Fleet
+from coldlap.sim.road import locate
 from coldlap.track import TrackSet
 from coldlap.track.generate import Split, generate
 from tests.plain_simulator import PlainCar
@@ -140,3 +141,18 @@ def test_wrong_input_is_refused() -> None:
         fleet.place(np.array([0]), np.array([0]), np.array([10_000]))
     with pytest.raises(ValueError, match="at least one"):
         TrackSet([])
+
+
+def test_a_node_between_two_segments_always_belongs_to_the_first() -> None:
+    track = generate(Split.TRAIN, 2, 0.8)
+    tracks = TrackSet([track])
+    outside = np.flatnonzero(np.abs(track.curvature) > 0.02)
+    assert len(outside) > 20
+    for node in outside.tolist():
+        before = track.points[node] - track.points[node - 1]
+        after = track.points[(node + 1) % len(track)] - track.points[node]
+        # Along this direction, both segments end at the same distance.
+        away = before / np.hypot(*before) - after / np.hypot(*after)
+        x, y = track.points[node] + 2.0 * away / np.hypot(*away)
+        segment, passed, _ = locate(tracks.arrays, 0, float(x), float(y), node, 3, 5)
+        assert (segment, passed) == ((node - 1) % len(track), 1.0)

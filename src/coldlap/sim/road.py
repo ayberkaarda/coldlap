@@ -15,6 +15,13 @@ SEARCH_BACK = 3
 SEARCH_AHEAD = 5
 """Segments that are searched for the nearest one. A car moves less than one per step."""
 
+TIE = 1e-12
+"""Square metres by which a segment has to be nearer than the ones before it.
+
+On the outside of a bend, the nearest point is often a node, which belongs to two segments. Without
+a margin, rounding would choose one of them, and differently on each system.
+"""
+
 RAY_ANGLES = np.radians(np.array([-90.0, -60.0, -35.0, -15.0, 0.0, 15.0, 35.0, 60.0, 90.0]))
 RAY_COS = np.cos(RAY_ANGLES)
 RAY_SIN = np.sin(RAY_ANGLES)
@@ -60,7 +67,7 @@ def locate(
         dx = px - part * ex
         dy = py - part * ey
         distance2 = dx * dx + dy * dy
-        if distance2 < nearest:
+        if distance2 < nearest - TIE:
             nearest = distance2
             found = i
             passed = part
