@@ -1,0 +1,5 @@
+# Like base.toml, with a price on sliding: the second reward of the comparison.
+decisions = 60_000_000
+
+[driving.reward]
+slip = 0.05

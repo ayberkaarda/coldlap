@@ -1,0 +1,5 @@
+# Like base.toml, but leaving the road costs four times as much.
+decisions = 60_000_000
+
+[driving.reward]
+failure = 20.0
