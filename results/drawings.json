@@ -1,0 +1,547 @@
+{
+ "name": "Main",
+ "tracks": "drawing",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "decisions": 60030976,
+ "all": {
+  "name": "all",
+  "tracks": 50,
+  "finishing_rate": {
+   "median": 0.94,
+   "lowest": 0.92,
+   "highest": 1.0
+  },
+  "lap_gap": {
+   "median": null,
+   "lowest": null,
+   "highest": null
+  },
+  "distance_to_failure": {
+   "median": 24.96687552830152,
+   "lowest": 14.303845491286147,
+   "highest": 285.22554994877027
+  }
+ },
+ "bands": [
+  {
+   "name": "0 to 6",
+   "tracks": 1,
+   "finishing_rate": {
+    "median": 1.0,
+    "lowest": 1.0,
+    "highest": 1.0
+   },
+   "lap_gap": {
+    "median": null,
+    "lowest": null,
+    "highest": null
+   },
+   "distance_to_failure": {
+    "median": null,
+    "lowest": null,
+    "highest": null
+   }
+  },
+  {
+   "name": "6 to 9",
+   "tracks": 19,
+   "finishing_rate": {
+    "median": 1.0,
+    "lowest": 0.9473684210526315,
+    "highest": 1.0
+   },
+   "lap_gap": {
+    "median": null,
+    "lowest": null,
+    "highest": null
+   },
+   "distance_to_failure": {
+    "median": 46.33146110607911,
+    "lowest": 18.512970119087754,
+    "highest": 74.14995209307047
+   }
+  },
+  {
+   "name": "9 to 14",
+   "tracks": 19,
+   "finishing_rate": {
+    "median": 0.9473684210526315,
+    "lowest": 0.8421052631578947,
+    "highest": 1.0
+   },
+   "lap_gap": {
+    "median": null,
+    "lowest": null,
+    "highest": null
+   },
+   "distance_to_failure": {
+    "median": 14.303845491286147,
+    "lowest": 14.244372580210586,
+    "highest": 26.255174321836048
+   }
+  },
+  {
+   "name": "14 and more",
+   "tracks": 11,
+   "finishing_rate": {
+    "median": 0.9090909090909091,
+    "lowest": 0.9090909090909091,
+    "highest": 1.0
+   },
+   "lap_gap": {
+    "median": null,
+    "lowest": null,
+    "highest": null
+   },
+   "distance_to_failure": {
+    "median": 188.22715111376954,
+    "lowest": 9.227675998611808,
+    "highest": 285.22554994877027
+   }
+  }
+ ],
+ "failures": [
+  {
+   "seed": 2,
+   "track": 8,
+   "metres": 74.1,
+   "x": -11.09,
+   "y": 16.04,
+   "left_road": true
+  },
+  {
+   "seed": 2,
+   "track": 12,
+   "metres": 9.2,
+   "x": 32.26,
+   "y": 100.8,
+   "left_road": true
+  },
+  {
+   "seed": 2,
+   "track": 34,
+   "metres": 14.3,
+   "x": 31.62,
+   "y": 25.91,
+   "left_road": true
+  },
+  {
+   "seed": 3,
+   "track": 8,
+   "metres": 18.5,
+   "x": -52.09,
+   "y": 42.42,
+   "left_road": true
+  },
+  {
+   "seed": 3,
+   "track": 34,
+   "metres": 14.2,
+   "x": 31.66,
+   "y": 25.96,
+   "left_road": true
+  },
+  {
+   "seed": 3,
+   "track": 37,
+   "metres": 11.2,
+   "x": 18.32,
+   "y": 20.38,
+   "left_road": true
+  },
+  {
+   "seed": 3,
+   "track": 41,
+   "metres": 18.2,
+   "x": 10.96,
+   "y": 39.8,
+   "left_road": true
+  },
+  {
+   "seed": 4,
+   "track": 12,
+   "metres": 188.2,
+   "x": 32.29,
+   "y": -23.22,
+   "left_road": true
+  },
+  {
+   "seed": 4,
+   "track": 18,
+   "metres": 33.7,
+   "x": -27.5,
+   "y": -22.68,
+   "left_road": true
+  },
+  {
+   "seed": 4,
+   "track": 30,
+   "metres": 18.8,
+   "x": 39.53,
+   "y": -74.6,
+   "left_road": true
+  },
+  {
+   "seed": 5,
+   "track": 5,
+   "metres": 285.2,
+   "x": 55.09,
+   "y": 35.76,
+   "left_road": true
+  }
+ ],
+ "lap_times": [
+  [
+   28.319,
+   19.287,
+   15.525,
+   25.207,
+   18.62,
+   25.942,
+   19.5,
+   18.694,
+   12.631,
+   21.763,
+   15.941,
+   22.165,
+   35.756,
+   17.786,
+   24.623,
+   12.572,
+   15.153,
+   13.835,
+   18.636,
+   17.484,
+   19.781,
+   20.918,
+   19.331,
+   25.748,
+   28.7,
+   19.587,
+   25.575,
+   18.937,
+   11.881,
+   44.832,
+   26.575,
+   18.012,
+   32.121,
+   28.615,
+   22.191,
+   20.987,
+   24.239,
+   15.781,
+   14.196,
+   13.689,
+   18.601,
+   13.216,
+   41.165,
+   9.59,
+   40.862,
+   9.604,
+   19.282,
+   21.205,
+   23.761,
+   30.262
+  ],
+  [
+   28.234,
+   19.37,
+   15.625,
+   25.767,
+   18.727,
+   26.793,
+   19.71,
+   19.759,
+   null,
+   22.578,
+   16.016,
+   22.365,
+   null,
+   17.928,
+   24.914,
+   12.821,
+   15.265,
+   13.85,
+   19.182,
+   17.58,
+   19.955,
+   21.077,
+   19.403,
+   26.483,
+   28.693,
+   19.904,
+   25.803,
+   19.305,
+   11.948,
+   44.317,
+   26.894,
+   18.342,
+   32.462,
+   28.831,
+   null,
+   21.245,
+   24.458,
+   15.932,
+   14.639,
+   14.086,
+   18.62,
+   13.367,
+   41.438,
+   9.866,
+   40.933,
+   9.776,
+   19.381,
+   21.037,
+   24.04,
+   30.66
+  ],
+  [
+   28.343,
+   19.528,
+   15.803,
+   25.466,
+   18.801,
+   26.505,
+   19.776,
+   19.081,
+   null,
+   22.291,
+   16.242,
+   22.643,
+   36.079,
+   17.868,
+   24.986,
+   12.781,
+   15.316,
+   13.891,
+   19.035,
+   17.65,
+   20.162,
+   21.239,
+   19.258,
+   25.962,
+   28.972,
+   19.911,
+   25.916,
+   19.399,
+   12.044,
+   44.937,
+   26.814,
+   18.479,
+   32.871,
+   28.812,
+   null,
+   21.205,
+   24.612,
+   null,
+   14.632,
+   13.943,
+   18.65,
+   null,
+   41.907,
+   9.694,
+   41.411,
+   9.796,
+   19.518,
+   21.366,
+   24.108,
+   30.676
+  ],
+  [
+   28.479,
+   19.125,
+   15.676,
+   25.239,
+   18.8,
+   26.418,
+   19.663,
+   19.13,
+   12.844,
+   21.824,
+   16.263,
+   22.269,
+   null,
+   17.912,
+   25.137,
+   12.73,
+   15.275,
+   13.885,
+   null,
+   17.618,
+   20.131,
+   21.068,
+   19.386,
+   26.656,
+   28.922,
+   19.841,
+   26.08,
+   19.22,
+   11.997,
+   45.058,
+   null,
+   18.179,
+   32.612,
+   28.824,
+   22.343,
+   21.145,
+   24.54,
+   16.194,
+   14.542,
+   14.057,
+   18.624,
+   13.812,
+   41.658,
+   9.76,
+   41.118,
+   9.779,
+   19.485,
+   21.41,
+   24.084,
+   30.719
+  ],
+  [
+   28.459,
+   19.216,
+   15.838,
+   25.573,
+   19.022,
+   null,
+   19.318,
+   19.394,
+   13.01,
+   22.038,
+   16.189,
+   22.44,
+   35.813,
+   17.773,
+   24.898,
+   12.675,
+   15.517,
+   14.008,
+   18.94,
+   17.575,
+   20.131,
+   21.253,
+   19.104,
+   26.258,
+   28.565,
+   19.72,
+   26.025,
+   19.189,
+   12.219,
+   44.318,
+   26.627,
+   18.173,
+   32.54,
+   28.702,
+   22.489,
+   20.643,
+   24.42,
+   16.384,
+   14.653,
+   14.107,
+   18.558,
+   13.613,
+   41.49,
+   9.825,
+   41.15,
+   9.64,
+   19.688,
+   21.31,
+   24.205,
+   30.673
+  ]
+ ],
+ "policy_origins": [
+  {
+   "commit": "af0e7ff3f70d76837cb2f01fe86cee2e876c6ebc",
+   "modified": false,
+   "system": "Windows 11",
+   "processor": "AMD Ryzen 5 7600 6-Core Processor",
+   "logical_processors": 12,
+   "python": "3.13.18",
+   "packages": {
+    "numpy": "2.5.5",
+    "numba": "0.68.1",
+    "torch": "2.16.0+cpu",
+    "scipy": "1.18.1"
+   }
+  },
+  {
+   "commit": "af0e7ff3f70d76837cb2f01fe86cee2e876c6ebc",
+   "modified": false,
+   "system": "Windows 11",
+   "processor": "AMD Ryzen 5 7600 6-Core Processor",
+   "logical_processors": 12,
+   "python": "3.13.18",
+   "packages": {
+    "numpy": "2.5.5",
+    "numba": "0.68.1",
+    "torch": "2.16.0+cpu",
+    "scipy": "1.18.1"
+   }
+  },
+  {
+   "commit": "af0e7ff3f70d76837cb2f01fe86cee2e876c6ebc",
+   "modified": false,
+   "system": "Windows 11",
+   "processor": "AMD Ryzen 5 7600 6-Core Processor",
+   "logical_processors": 12,
+   "python": "3.13.18",
+   "packages": {
+    "numpy": "2.5.5",
+    "numba": "0.68.1",
+    "torch": "2.16.0+cpu",
+    "scipy": "1.18.1"
+   }
+  },
+  {
+   "commit": "af0e7ff3f70d76837cb2f01fe86cee2e876c6ebc",
+   "modified": false,
+   "system": "Windows 11",
+   "processor": "AMD Ryzen 5 7600 6-Core Processor",
+   "logical_processors": 12,
+   "python": "3.13.18",
+   "packages": {
+    "numpy": "2.5.5",
+    "numba": "0.68.1",
+    "torch": "2.16.0+cpu",
+    "scipy": "1.18.1"
+   }
+  },
+  {
+   "commit": "af0e7ff3f70d76837cb2f01fe86cee2e876c6ebc",
+   "modified": false,
+   "system": "Windows 11",
+   "processor": "AMD Ryzen 5 7600 6-Core Processor",
+   "logical_processors": 12,
+   "python": "3.13.18",
+   "packages": {
+    "numpy": "2.5.5",
+    "numba": "0.68.1",
+    "torch": "2.16.0+cpu",
+    "scipy": "1.18.1"
+   }
+  }
+ ],
+ "origin": {
+  "commit": "3b3f66b7095ce82814b8c63589c7e0e3fe2cd40c",
+  "modified": false,
+  "system": "Windows 11",
+  "processor": "AMD Ryzen 5 7600 6-Core Processor",
+  "logical_processors": 12,
+  "python": "3.13.18",
+  "packages": {
+   "numpy": "2.5.5",
+   "numba": "0.68.1",
+   "torch": "2.16.0+cpu",
+   "scipy": "1.18.1"
+  }
+ }
+}
