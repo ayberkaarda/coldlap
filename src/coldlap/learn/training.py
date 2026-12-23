@@ -20,6 +20,7 @@ from coldlap.learn.driving import DrivingConfig, DrivingEnvironment, input_mask
 from coldlap.learn.policy import Policy
 from coldlap.learn.ppo import Learner, PpoConfig
 from coldlap.sim import observation
+from coldlap.sim.batch import Fleet
 from coldlap.track import TrackSet
 from coldlap.track.generate import Split, generate
 
@@ -60,9 +61,17 @@ def load_config(path: Path) -> TrainingConfig:
 
 
 def save_policy(
-    path: Path, policy: Policy, config: TrainingConfig, seed: int, decisions: int
+    path: Path,
+    policy: Policy,
+    config: TrainingConfig,
+    seed: int,
+    decisions: int,
+    origin: provenance.Provenance,
 ) -> None:
-    """Store a policy with all that is needed to rebuild and trace it."""
+    """Store a policy with all that is needed to rebuild and trace it.
+
+    `origin` has to be collected when the training starts. The repository may change meanwhile.
+    """
     torch.save(
         {
             "format": FORMAT,
@@ -70,7 +79,7 @@ def save_policy(
             "config": config.model_dump_json(),
             "seed": seed,
             "decisions": decisions,
-            "origin": provenance.collect().model_dump_json(),
+            "origin": origin.model_dump_json(),
             "weights": policy.state_dict(),
         },
         path,
@@ -102,11 +111,13 @@ def load_policy(path: Path) -> StoredPolicy:
 
 
 def as_driver(policy: Policy, hidden_inputs: tuple[str, ...] = ()) -> Driver:
-    """Drive with the policy, without randomness."""
+    """Drive with the policy, without randomness. It sees the observation and nothing else."""
     mask = input_mask(hidden_inputs)
 
     @torch.no_grad()
-    def drive(seen: Floats) -> Floats:
+    def drive(fleet: Fleet) -> Floats:
+        seen = np.empty((len(fleet), observation.SIZE))
+        observation.observe(fleet, seen)
         actions: Floats = policy(torch.from_numpy((seen * mask).astype(np.float32))).numpy()
         return actions
 
@@ -135,6 +146,7 @@ def train(
 
     The final policy is the last one. Validation is only logged and chooses nothing.
     """
+    origin = provenance.collect()
     numba.set_num_threads(threads)
     torch.set_num_threads(threads)
     folder.mkdir(parents=True)
@@ -155,7 +167,7 @@ def train(
     check = max(1, rounds // 40)
     start = time.perf_counter()
     if 0 in keep:
-        save_policy(folder / f"stage-{0:010d}.pt", learner.policy, config, seed, 0)
+        save_policy(folder / f"stage-{0:010d}.pt", learner.policy, config, seed, 0, origin)
     with SummaryWriter(folder) as log:
         for number in range(1, rounds + 1):
             result = learner.round(1.0 - (number - 1) / rounds)
@@ -182,7 +194,7 @@ def train(
             report(progress)
             if number in keep:
                 name = f"stage-{learner.steps:010d}.pt"
-                save_policy(folder / name, learner.policy, config, seed, learner.steps)
+                save_policy(folder / name, learner.policy, config, seed, learner.steps, origin)
     final = folder / "final.pt"
-    save_policy(final, learner.policy, config, seed, learner.steps)
+    save_policy(final, learner.policy, config, seed, learner.steps, origin)
     return final

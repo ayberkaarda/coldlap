@@ -7,12 +7,12 @@ import numpy as np
 
 from coldlap.compiled import Flags, Floats, Ints
 from coldlap.learn.driving import ACTION_REPEAT
-from coldlap.sim import observation, vehicle
+from coldlap.sim import vehicle
 from coldlap.sim.batch import Fleet
 from coldlap.track import TrackSet
 
-type Driver = Callable[[Floats], Floats]
-"""Maps observations, one row per car, to actions between -1 and 1."""
+type Driver = Callable[[Fleet], Floats]
+"""Chooses actions between -1 and 1, one row per car."""
 
 SLOWEST = 3.0
 """Mean speed in m/s below which a lap counts as not finished."""
@@ -41,7 +41,6 @@ def drive_laps(tracks: TrackSet, driver: Driver) -> Laps:
     """Let one car per track drive until it has finished, failed or run out of time."""
     cars: Ints = np.arange(len(tracks), dtype=np.int64)
     fleet = Fleet.standing(tracks, cars)
-    seen = np.empty((len(cars), observation.SIZE))
     finished = np.zeros(len(cars), dtype=np.bool_)
     time = np.full(len(cars), np.nan)
     limit = tracks.length / SLOWEST + 10.0
@@ -50,8 +49,7 @@ def drive_laps(tracks: TrackSet, driver: Driver) -> Laps:
     running = np.ones(len(cars), dtype=np.bool_)
     now = 0.0
     while running.any():
-        observation.observe(fleet, seen)
-        actions = np.asarray(driver(seen), dtype=np.float64)
+        actions = np.asarray(driver(fleet), dtype=np.float64)
         for _ in range(ACTION_REPEAT):
             before = fleet.progress.copy()
             fleet.advance(actions)

@@ -27,6 +27,7 @@ class Split(IntEnum):
     TRAIN = 1
     VALIDATION = 2
     TEST = 3
+    DRAWING = 4
 
 
 class GenerationError(RuntimeError):

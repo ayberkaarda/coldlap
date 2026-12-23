@@ -12,6 +12,7 @@ def test_record_names_every_package() -> None:
     record = provenance.collect()
     assert set(record.packages) == set(provenance.PACKAGES)
     assert record.logical_processors >= 1
+    assert len(record.processor) > 3
     assert record.commit is None or re.fullmatch(r"[0-9a-f]{40}", record.commit)
 
 
