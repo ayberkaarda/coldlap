@@ -39,6 +39,8 @@ const LENSES: Readonly<Record<Setting, Lens>> = {
 };
 /** On a small phone the figures end about here, and dark numbers need the bright sky behind them. */
 const LOW_HORIZON = 188;
+/** In a low window the title and its text end about here, and things on the ground start below. */
+const LOW_HORIZON_WIDE = 172;
 /** Metres of ground under the rear of the car for each metre of focal length and distance. */
 const CAR_BELOW_CENTRE = 0.165;
 
@@ -54,7 +56,8 @@ export function rideLayout(
 ): RideLayout {
   const lens = LENSES[setting];
   const visible = Math.max(120, height - covered);
-  const lowest = setting === "tall" ? Math.min(lowHorizon, 0.56 * visible) : 0;
+  const texts = { wide: LOW_HORIZON_WIDE, tall: lowHorizon, inset: 0 }[setting];
+  const lowest = Math.min(texts, 0.56 * visible);
   const horizon = Math.max(lens.horizon * visible, lowest);
   const drop = Math.tan(lens.pitch);
   // The whole car has to stay above the panel.

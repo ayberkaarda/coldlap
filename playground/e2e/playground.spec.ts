@@ -161,6 +161,35 @@ test("shows what the car measures", async ({ page }) => {
   await expect(page.getByText(/^(gaz|fren) %\d+$|^boşta$/)).toBeVisible();
 });
 
+for (const width of [1280, 1440]) {
+  test(`keeps the buttons of a drawn road in one line at ${String(width)} pixels`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page);
+    await openMap(page);
+    await draw(page, line(whole(page)));
+    await expect(title(page)).toHaveText("Senin yolun", { timeout: 15_000 });
+    const row = page.locator(".wide-row").getByRole("button");
+    const expectOneLine = async () => {
+      const boxes = await row.evaluateAll((all) => all.map((one) => one.getBoundingClientRect().top));
+      expect(boxes.length).toBeGreaterThanOrEqual(6);
+      expect(new Set(boxes).size).toBe(1);
+    };
+    await expect(button(page, "Sen sür")).toBeEnabled();
+    await expectOneLine();
+    await button(page, "Ne ölçüyor?").click();
+    await expectOneLine();
+    await button(page, "Durdur").click();
+    await expect(button(page, /^\+1 sn/)).toBeVisible();
+    await expectOneLine();
+    await button(page, "English").click();
+    await expect(button(page, "What it measures")).toBeVisible();
+    await expectOneLine();
+    await button(page, "Resume").click();
+    await expect(button(page, "Example")).toBeVisible();
+    await expectOneLine();
+  });
+}
+
 test("lets the visitor drive against the car", async ({ page }) => {
   await open(page);
   await button(page, "Sen sür").click();

@@ -20,7 +20,7 @@ const LANGUAGES = {
     why: "Why slow?",
     learn: "How did it learn?",
     back: "Back to driving",
-    sensors: "What it sees",
+    sensors: "What it measures",
     race: "Your turn",
     endRace: "Stop driving",
     map: /^(Draw on the large map|Draw your own road)/,

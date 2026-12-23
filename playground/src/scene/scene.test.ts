@@ -8,6 +8,7 @@ import { shadowOutlines } from "./kart-shadow.ts";
 import { RecordedLap } from "./lap.ts";
 import { mapScale, rideLayout, scaleFor } from "./layout.ts";
 import { boundsOf, centred, liftPose, placePose, toScene, toTrack } from "./placement.ts";
+import { FLAG_HIGH } from "./props.ts";
 import { SceneRoad } from "./road.ts";
 import { placeSigns, type SignRoom } from "./signs.ts";
 
@@ -85,6 +86,25 @@ describe("placement", () => {
   test("the car stays above the panel on a phone", () => {
     const { focal, centreY } = rideLayout("tall", 360, 640, 290);
     expect(centreY + 0.165 * focal).toBeLessThan(640 - 290);
+  });
+
+  test("the horizon lies below the text in a low window", () => {
+    for (const height of [390, 430, 582, 900]) {
+      const { focal, centreY, pitch } = rideLayout("wide", 1200, height);
+      expect(centreY - focal * Math.tan(pitch)).toBeGreaterThan(171);
+      expect(centreY + 0.165 * focal).toBeLessThan(height);
+    }
+  });
+
+  test.each(["wide", "tall"] as const)("the start flags stay below the horizon, %s", (setting) => {
+    const [width, height] = setting === "wide" ? [1280, 632] : [390, 844];
+    const { focal, centreY, pitch, distance } = rideLayout(setting, width, height);
+    const camera = new Camera()
+      .place(0, 0, 0.42 + Math.sin(pitch) * distance, 0, pitch)
+      .lens(focal, width / 2, centreY);
+    for (const ahead of [2, 5, 20, 100]) {
+      expect(camera.project(ahead, 3, FLAG_HIGH)[1]).toBeGreaterThan(camera.horizon);
+    }
   });
 
   test.each([
@@ -192,7 +212,15 @@ describe("laps and time", () => {
 });
 
 describe("signs", () => {
-  const room: SignRoom = { width: 104, height: 50, left: 8, right: 1000, top: 60, taken: [] };
+  const room: SignRoom = {
+    width: 104,
+    height: 50,
+    left: 8,
+    right: 1000,
+    top: 60,
+    bottom: 600,
+    taken: [],
+  };
 
   test("do not cover each other, however close their places are", () => {
     const anchors = [
@@ -205,7 +233,8 @@ describe("signs", () => {
     expect(signs).toHaveLength(4);
     signs.forEach((a, i) => {
       expect(a.x + room.width).toBeLessThanOrEqual(room.right);
-      expect([a.stem.toX, a.stem.toY + 3]).toEqual(anchors[i]);
+      expect(a.stem.toX).toBe(anchors[i]?.[0]);
+      expect(Math.abs(a.stem.toY - (anchors[i]?.[1] ?? 0))).toBeLessThanOrEqual(3);
       for (const b of signs.slice(i + 1)) {
         const apart = Math.abs(a.x - b.x) >= room.width || Math.abs(a.y - b.y) >= room.height;
         expect(apart).toBe(true);
@@ -216,5 +245,17 @@ describe("signs", () => {
   test("keep out of the places that the page needs", () => {
     const [sign] = placeSigns([[230, 200]], { ...room, taken: [[0, 0, 200, 190]] });
     expect((sign?.x ?? 0) >= 200 || (sign?.y ?? 0) >= 190).toBe(true);
+  });
+
+  test("are fewer if there is no room, and the first ones stay", () => {
+    const narrow = { ...room, right: 240, top: 44, bottom: 124 };
+    const places = [
+      [60, 120],
+      [180, 122],
+      [120, 118],
+    ] as const;
+    const signs = placeSigns(places, narrow);
+    expect(signs.map(({ stem }) => stem.toX)).toEqual([60, 180]);
+    expect(placeSigns(places, { ...narrow, bottom: 90 })).toEqual([]);
   });
 });

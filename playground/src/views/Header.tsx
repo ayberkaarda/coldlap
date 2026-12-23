@@ -156,7 +156,7 @@ export function StepButtons({ onStep }: StepsProps) {
     <>
       <button
         type="button"
-        className="button button-quiet"
+        className="button button-quiet button-step"
         aria-label={text.stepBackName}
         onClick={() => {
           onStep(-1);
@@ -166,7 +166,7 @@ export function StepButtons({ onStep }: StepsProps) {
       </button>
       <button
         type="button"
-        className="button button-quiet"
+        className="button button-quiet button-step"
         aria-label={text.stepAheadName}
         onClick={() => {
           onStep(1);
