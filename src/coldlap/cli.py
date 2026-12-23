@@ -10,6 +10,7 @@ from coldlap import __version__, provenance
 from coldlap.bench import simulator_speed
 from coldlap.evaluate.study import Entry, run_study, table
 from coldlap.export.golden import write_golden, write_policy_golden
+from coldlap.export.site import export_site
 from coldlap.learn import training
 from coldlap.reference.drivers import baseline_driver
 from coldlap.reference.times import ReferenceTimes
@@ -181,3 +182,14 @@ def golden(
         write_policy_golden(folder, training.load_policy(policy))
     for file in sorted(folder.iterdir()):
         typer.echo(f"{file.name}  {file.stat().st_size:,} bytes")
+
+
+@app.command()
+def export(
+    run: Annotated[Path, typer.Argument(help="Folder of a training.")],
+    folder: Annotated[Path, typer.Argument()] = Path("playground/public/drive"),
+    example: Annotated[list[int] | None, typer.Option(help="Validation track to show.")] = None,
+    tracks: Annotated[int, typer.Option(help="Tracks for the finishing rates.")] = 500,
+) -> None:
+    """Write the policies and example tracks that the playground loads."""
+    export_site(run, folder, example or [0], tracks)
