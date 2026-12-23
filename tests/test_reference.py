@@ -18,13 +18,17 @@ RESERVE = Margins(grip=0.96, edge=0.2)
 
 
 def test_minimum_curvature_uses_the_road_and_bends_less() -> None:
-    track = generate(Split.TRAIN, 5, 0.8)
-    line = minimum_curvature(track, 0.2)
-    room = track.half_width - car.HALF_WIDTH - 0.2
-    assert (np.abs(line.offset) <= room + 1e-6).all()
-    assert np.abs(line.offset).max() > 0.9 * room.min()
-    middle = line_at(track, np.zeros(len(track)))
-    assert np.square(line.curvature).sum() < 0.8 * np.square(middle.curvature).sum()
+    shares = []
+    for index in range(5, 11):
+        track = generate(Split.TRAIN, index, 0.8)
+        line = minimum_curvature(track, 0.2)
+        room = track.half_width - car.HALF_WIDTH - 0.2
+        assert (np.abs(line.offset) <= room + 1e-6).all()
+        assert np.abs(line.offset).max() > 0.9 * room.min()
+        middle = line_at(track, np.zeros(len(track)))
+        shares.append(np.square(line.curvature).sum() / np.square(middle.curvature).sum())
+    assert max(shares) < 0.9
+    assert np.mean(shares) < 0.7
 
 
 def test_speed_profile_respects_every_limit() -> None:
