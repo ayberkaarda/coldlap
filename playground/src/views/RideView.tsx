@@ -271,7 +271,7 @@ export function RideView(props: Props) {
           headline={headline()}
           tall={tall}
           width={isDriving ? titleWidth(size) : Math.min(560, width - (tall ? 40 : 90))}
-          plate={!isDriving}
+          onMap={!isDriving}
           live={!isDriving || road.kind !== "example"}
         >
           {isRiding && tall && <Figures speed={pose?.speed ?? 0} time={time} small />}

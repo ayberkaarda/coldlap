@@ -87,8 +87,8 @@ interface TitleProps {
   readonly headline: Headline;
   readonly tall: boolean;
   readonly width: number;
-  /** A plain background, so that nothing on the map runs through the text. */
-  readonly plate?: boolean;
+  /** The text stands on the map and gets a soft light edge, as the names on a printed map. */
+  readonly onMap?: boolean;
   /** Screen readers announce a new text. Not wanted for texts that change by themselves. */
   readonly live?: boolean;
   /** Free space in the upper right corner that the text flows around. */
@@ -97,14 +97,11 @@ interface TitleProps {
   readonly children?: ReactNode;
 }
 
-export function Title({ headline, tall, width, plate = false, live = false, corner, children }: TitleProps) {
+export function Title({ headline, tall, width, onMap = false, live = false, corner, children }: TitleProps) {
   const place = tall ? "top-[46px] left-5" : "top-[78px] left-10";
-  const background = plate
-    ? `w-fit bg-sheet ${tall ? "shadow-[0_0_0_6px_var(--color-sheet)]" : "shadow-[0_0_0_10px_var(--color-sheet)]"}`
-    : "";
   return (
     <div
-      className={`pointer-events-none absolute ${place} ${background}`}
+      className={`pointer-events-none absolute ${place} ${onMap ? "map-label" : ""}`}
       style={{ maxWidth: width }}
     >
       <div aria-live={live ? "polite" : "off"} className={children ? "min-h-[110px] pb-1.5" : ""}>

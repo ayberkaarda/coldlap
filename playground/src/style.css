@@ -50,6 +50,20 @@
     letter-spacing: -0.01em;
   }
 
+  /* Hides the cracks of the salt between and close around the letters, without an edge. */
+  .map-label {
+    --halo: var(--color-sheet);
+    text-shadow:
+      0 0 2px var(--halo),
+      0 0 3px var(--halo),
+      0 0 5px var(--halo),
+      0 0 5px var(--halo),
+      0 0 8px var(--halo),
+      0 0 8px var(--halo),
+      0 0 12px var(--halo),
+      0 0 12px var(--halo);
+  }
+
   .wider {
     font-stretch: 105%;
   }
