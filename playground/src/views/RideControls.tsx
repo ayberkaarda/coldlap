@@ -27,6 +27,9 @@ interface Props extends Pick<PageProps, "size" | "onView"> {
   readonly onExample: () => void;
 }
 
+/** Height of the line about the reference, with the space above it. */
+const REFERENCE_LINE = 27;
+
 /** Everything that stands over the picture while the car drives. */
 export function RideControls(props: Props) {
   const { size, road, clock, referenceLine, speed, sensorPanel, pad, roadChoice, onView } = props;
@@ -96,11 +99,15 @@ export function RideControls(props: Props) {
           style={{ height: padSize(size).height + RIDE_PANEL }}
         >
           {props.sensors ? (
-            <div style={{ minHeight: padSize(size).height }}>{sensorPanel}</div>
+            <div className="mb-2" style={{ height: padSize(size).height + REFERENCE_LINE }}>
+              {sensorPanel}
+            </div>
           ) : (
-            pad
+            <>
+              {pad}
+              <p className="my-2 truncate text-[14px]/[19px]">{referenceLine}</p>
+            </>
           )}
-          <p className="my-2 truncate text-[14px]/[19px]">{referenceLine}</p>
           <div className="button-row flex gap-2">
             {why}
             {play}

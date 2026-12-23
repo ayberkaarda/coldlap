@@ -58,7 +58,7 @@ function measures(width: number, height: number, tall: boolean, roomy: boolean) 
     height: sign[1],
     left: 8,
     right: width - 8,
-    top: tall ? 140 : 76,
+    top: tall ? 146 : 76,
     taken: tall
       ? []
       : [
