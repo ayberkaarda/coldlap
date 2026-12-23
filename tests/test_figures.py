@@ -1,9 +1,12 @@
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 import numpy as np
 import pytest
+from typer.testing import CliRunner
 
 from coldlap import provenance
+from coldlap.cli import app
 from coldlap.evaluate.figures import failure_gallery, learning_curves, worst_tracks
 from coldlap.evaluate.study import Entry, Study, run_study
 from coldlap.sim.batch import Fleet
@@ -44,3 +47,18 @@ def test_the_curve_shows_the_median() -> None:
     assert "80.0%" in learning_curves(curves)
     with pytest.raises(ValueError, match="same moments"):
         learning_curves([curves[0], curves[1][:1]])
+
+
+def test_stored_results_are_compared_in_one_table(
+    study: tuple[Study, TrackSet], tmp_path: Path
+) -> None:
+    files = []
+    for name in ("first", "second"):
+        file = tmp_path / f"{name}.json"
+        content = study[0].model_copy(update={"name": name}).model_dump_json()
+        file.write_text(content, encoding="utf-8")
+        files.append(str(file))
+    shown = CliRunner().invoke(app, ["compare", *files])
+    assert shown.exit_code == 0
+    lines = shown.output.splitlines()
+    assert [line.split("|")[1].strip() for line in lines[2:]] == ["first", "second"]

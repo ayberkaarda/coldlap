@@ -9,7 +9,7 @@ import typer
 from coldlap import __version__, provenance
 from coldlap.bench import simulator_speed
 from coldlap.evaluate.figures import failure_gallery, learning_curves, read_curve
-from coldlap.evaluate.study import Entry, run_study, table
+from coldlap.evaluate.study import Entry, Study, run_study, table
 from coldlap.export.golden import write_golden, write_policy_golden
 from coldlap.export.site import export_site
 from coldlap.learn import training
@@ -149,6 +149,20 @@ def evaluate(
         output.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8", newline="\n")
     if gallery is not None:
         gallery.write_text(failure_gallery(result, chosen.tracks), encoding="utf-8", newline="\n")
+
+
+@app.command()
+def compare(
+    results: Annotated[list[Path], typer.Argument(exists=True, dir_okay=False)],
+    bands: Annotated[bool, typer.Option(help="Also show the results by difficulty.")] = False,
+) -> None:
+    """Print stored results as one Markdown table."""
+    studies = [Study.model_validate_json(file.read_text(encoding="utf-8")) for file in results]
+    if len({(one.tracks, one.all.tracks) for one in studies}) > 1:
+        raise typer.BadParameter("the results belong to different sets of tracks")
+    typer.echo(
+        table(studies if bands else [one.model_copy(update={"bands": ()}) for one in studies])
+    )
 
 
 @app.command()
