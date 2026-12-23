@@ -12,6 +12,8 @@ export default defineConfig({
   testDir: "e2e",
   forbidOnly: Boolean(process.env["CI"]),
   reporter: "line",
+  // The page paints without a graphics card here, and the driving takes its real time.
+  timeout: 60_000,
   use: { baseURL: `http://127.0.0.1:${String(port)}/`, trace: "retain-on-failure" },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
