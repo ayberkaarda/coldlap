@@ -8,6 +8,7 @@ __pycache__/
 /runs/
 node_modules/
 /playground/dist/
+/playground/dist-parity/
 /playground/test-results/
 /playground/playwright-report/
 .env

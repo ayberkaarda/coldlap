@@ -19,5 +19,5 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["src", "e2e", "*.ts", "*.js"]
+  "include": ["src", "e2e", "parity", "*.ts", "*.js"]
 }
