@@ -63,9 +63,9 @@ A ray sees only the stretch of road around the car. If another part of the track
 
 | Threads | Car steps per second |
 |---|---|
-| 1 | 0.57 million |
-| 8 | 1.67 million |
-| 12 | 1.92 million |
+| 1 | 0.50 million |
+| 8 | 1.79 million |
+| 12 | 2.69 million |
 
 ## How it is checked
 
