@@ -8,6 +8,8 @@ export const DECISION_TIME = ACTION_REPEAT * VEHICLE.TIME_STEP;
 
 const SEARCH_BACK = 3;
 const SEARCH_AHEAD = 5;
+/** A node belongs to two segments. This margin always chooses the first one. */
+const TIE = 1e-12;
 export const RAY_DEGREES = [-90, -60, -35, -15, 0, 15, 35, 60, 90] as const;
 const RAY_COS = RAY_DEGREES.map((angle) => Math.cos((angle * Math.PI) / 180));
 const RAY_SIN = RAY_DEGREES.map((angle) => Math.sin((angle * Math.PI) / 180));
@@ -85,7 +87,7 @@ export class Car {
       const dx = px - part * ex;
       const dy = py - part * ey;
       const distance2 = dx * dx + dy * dy;
-      if (distance2 < nearest) {
+      if (distance2 < nearest - TIE) {
         nearest = distance2;
         this.segment = a;
         this.passed = part;
