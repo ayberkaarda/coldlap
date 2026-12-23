@@ -1,0 +1,10 @@
+# Easy tracks only: shows that the learning code can teach driving at all.
+decisions = 10_000_000
+validation_level = 0.2
+
+[driving]
+level = 0.2
+tracks = 1024
+
+[driving.curriculum]
+start = 1.0
