@@ -98,15 +98,18 @@ def reference_times(
     split: Split, count: int, workers: int, report: Callable[[int], None]
 ) -> ReferenceTimes:
     """Compute references for the tracks 0 to `count` - 1."""
+    origin = provenance.collect()
     rows: list[tuple[float | None, int, int]] = []
     with ProcessPoolExecutor(workers, initializer=_one_thread) as pool:
         for row in pool.map(partial(_numbered, split), range(count)):
             rows.append(row)
             report(len(rows))
-    return _collected(split, rows)
+    return _collected(split, rows, origin)
 
 
-def _collected(split: Split, rows: Sequence[tuple[float | None, int, int]]) -> ReferenceTimes:
+def _collected(
+    split: Split, rows: Sequence[tuple[float | None, int, int]], origin: provenance.Provenance
+) -> ReferenceTimes:
     return ReferenceTimes(
         split=split.name.lower(),
         times=tuple(None if time is None else round(time, 4) for time, _, _ in rows),
@@ -115,5 +118,5 @@ def _collected(split: Split, rows: Sequence[tuple[float | None, int, int]]) -> R
         ),
         unsolved=sum(row[1] for row in rows),
         rejected=sum(row[2] for row in rows),
-        origin=provenance.collect(),
+        origin=origin,
     )
