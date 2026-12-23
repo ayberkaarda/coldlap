@@ -201,6 +201,34 @@ test.describe("without motion", () => {
 test.describe("on a phone of 360 px", () => {
   test.use({ viewport: { width: 360, height: 640 }, hasTouch: true });
 
+  test("keeps the figures below the text at every one of 14 stages", async ({ page }) => {
+    const last = 13;
+    await page.route("**/site.json", async (route) => {
+      const response = await route.fetch();
+      const site = (await response.json()) as { stages: { decisions: number }[] };
+      const { stages } = site;
+      // The last stage has driven for 240 hours.
+      site.stages = Array.from({ length: last + 1 }, (_, i) => {
+        const from = Math.round((i / last) * (stages.length - 1));
+        return { ...(stages[from] as object), decisions: Math.round((i / last) ** 3 * 17_280_000) };
+      });
+      await route.fulfill({ response, json: site });
+    });
+    await open(page);
+    await button(page, "Nasıl öğrendi?").click();
+    await expect(page.getByText("240 saat", { exact: true })).toBeVisible();
+    const text = page.locator("h1 + p");
+    const figures = page.locator(".figure");
+    for (let stage = 0; stage <= last; stage++) {
+      await page.getByRole("slider").fill(String(stage));
+      await expect(text).toContainText("200", { timeout: 30_000 });
+      const above = await text.boundingBox();
+      const below = await figures.boundingBox();
+      expect((below?.y ?? 0) - (above?.y ?? 0) - (above?.height ?? 0)).toBeGreaterThan(8);
+    }
+    await expect(title(page)).toHaveText("240 saat sürdükten sonra");
+  });
+
   test("fits, and works with a finger", async ({ page }) => {
     await open(page);
     const fits = async () => {

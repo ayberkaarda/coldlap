@@ -23,6 +23,8 @@ const WIDE_PANEL = 170;
 const TALL_PANEL = 226;
 /** Seconds into the lap at which the view opens, so that the attempts have already spread out. */
 const OPENS_AT = { moving: 7.2, still: 12.6 } as const;
+/** On a phone the figures stand lower here than in the other views, below up to three lines. */
+const LOW_FIGURES = 216;
 const REST = 2.6;
 /** An attempt that stands still is watched at least this long. */
 const SHORTEST_WATCH = 12;
@@ -78,7 +80,7 @@ export function LearnView({ size, state, playground, road, sceneRoad, onView }: 
   useLayoutEffect(() => {
     const setting = tall ? "tall" : "wide";
     scene.setLayout(
-      rideLayout(setting, width, stageHeight, tall ? panel : 0, miniMapFor(size)),
+      rideLayout(setting, width, stageHeight, tall ? panel : 0, miniMapFor(size), LOW_FIGURES),
     );
   }, [scene, size, width, stageHeight, tall, panel]);
 
@@ -239,7 +241,7 @@ export function LearnView({ size, state, playground, road, sceneRoad, onView }: 
         className="top-0 left-0"
       />
       {tall ? <TallTop /> : <WideTop tabs={tabs} />}
-      <Title headline={headline} tall={tall} width={titleWidth(size)}>
+      <Title headline={headline} tall={tall} width={titleWidth(size)} long>
         {tall && figures}
       </Title>
       {!tall && (

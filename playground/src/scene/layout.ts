@@ -37,7 +37,7 @@ const LENSES: Readonly<Record<Setting, Lens>> = {
   tall: { horizon: 0.43, pitch: 0.36, distance: 4.9 },
   inset: { horizon: 0.31, pitch: 0.315, distance: 5.2 },
 };
-/** On a small phone the figures end here, and dark numbers need the bright sky behind them. */
+/** On a small phone the figures end about here, and dark numbers need the bright sky behind them. */
 const LOW_HORIZON = 188;
 /** Metres of ground under the rear of the car for each metre of focal length and distance. */
 const CAR_BELOW_CENTRE = 0.165;
@@ -49,10 +49,12 @@ export function rideLayout(
   /** Height of the panel that covers the lower part of the canvas. */
   covered = 0,
   map: MiniMap | null = null,
+  /** The horizon of a small phone lies at least this low. */
+  lowHorizon = LOW_HORIZON,
 ): RideLayout {
   const lens = LENSES[setting];
   const visible = Math.max(120, height - covered);
-  const lowest = setting === "tall" ? Math.min(LOW_HORIZON, 0.56 * visible) : 0;
+  const lowest = setting === "tall" ? Math.min(lowHorizon, 0.56 * visible) : 0;
   const horizon = Math.max(lens.horizon * visible, lowest);
   const drop = Math.tan(lens.pitch);
   // The whole car has to stay above the panel.

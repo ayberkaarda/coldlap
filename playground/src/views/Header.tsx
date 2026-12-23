@@ -93,18 +93,20 @@ interface TitleProps {
   readonly live?: boolean;
   /** Free space in the upper right corner that the text flows around. */
   readonly corner?: { readonly width: number; readonly height: number };
+  /** Keeps room for a title of two lines and three lines of text, so that `children` stay in place. */
+  readonly long?: boolean;
   /** Stands below the text, and never higher than on a page with two lines of text. */
   readonly children?: ReactNode;
 }
 
-export function Title({ headline, tall, width, onMap = false, live = false, corner, children }: TitleProps) {
+export function Title({ headline, tall, width, onMap = false, live = false, long = false, corner, children }: TitleProps) {
   const place = tall ? "top-[46px] left-5" : "top-[78px] left-10";
   return (
     <div
       className={`pointer-events-none absolute ${place} ${onMap ? "map-label" : ""}`}
       style={{ maxWidth: width }}
     >
-      <div aria-live={live ? "polite" : "off"} className={children ? "min-h-[110px] pb-1.5" : ""}>
+      <div aria-live={live ? "polite" : "off"} className={children ? `${long ? "min-h-[130px]" : "min-h-[110px]"} pb-3.5` : ""}>
         {corner !== undefined && <div className="float-right" style={corner} />}
         <h1 className={`headline ${tall ? "text-[22px]/[26px]" : "text-[30px]/[36px]"}`}>
           {headline.title}
