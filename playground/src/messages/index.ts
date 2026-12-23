@@ -6,7 +6,7 @@ export type Locale = "tr" | "en";
 
 export const messages: Readonly<Record<Locale, Messages>> = { tr, en };
 
-const KEY = "direksiyon.locale";
+const KEY = "coldlap.locale";
 
 /** The stored choice, or Turkish. Storage can be blocked by the browser. */
 export function storedLocale(): Locale {

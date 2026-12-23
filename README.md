@@ -1,4 +1,4 @@
-# DİREKSİYON
+# COLDLAP
 
 A car that drives the track you draw, the first time it sees it. The policy is trained on a CPU with a PPO written from scratch, tested on tracks it has never seen, and compared with a computed reference lap.
 

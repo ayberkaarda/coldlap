@@ -5,9 +5,9 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from direksiyon.compiled import Flags, Floats, Ints, parallel_kernel, prange
-from direksiyon.sim import road, vehicle
-from direksiyon.track.model import TrackArrays, TrackSet
+from coldlap.compiled import Flags, Floats, Ints, parallel_kernel, prange
+from coldlap.sim import road, vehicle
+from coldlap.track.model import TrackArrays, TrackSet
 
 
 @parallel_kernel

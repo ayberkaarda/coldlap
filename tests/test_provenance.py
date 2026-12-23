@@ -4,8 +4,8 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from direksiyon import __version__, provenance
-from direksiyon.cli import app
+from coldlap import __version__, provenance
+from coldlap.cli import app
 
 
 def test_record_names_every_package() -> None:
@@ -27,5 +27,5 @@ def test_info_prints_a_record_that_can_be_read_back() -> None:
     result = CliRunner().invoke(app, ["info"])
     assert result.exit_code == 0
     first, _, record = result.stdout.partition("\n")
-    assert first == f"direksiyon {__version__}"
+    assert first == f"coldlap {__version__}"
     assert provenance.Provenance.model_validate_json(record) == provenance.collect()

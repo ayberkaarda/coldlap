@@ -6,8 +6,8 @@ from typing import NamedTuple, Self
 
 import numpy as np
 
-from direksiyon.compiled import Floats, Ints
-from direksiyon.track import geometry
+from coldlap.compiled import Floats, Ints
+from coldlap.track import geometry
 
 SPACING = 1.0
 """Wanted distance between two nodes of the centre line, in metres."""

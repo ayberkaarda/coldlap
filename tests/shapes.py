@@ -4,8 +4,8 @@ import math
 
 import numpy as np
 
-from direksiyon.compiled import Floats
-from direksiyon.track import Track
+from coldlap.compiled import Floats
+from coldlap.track import Track
 
 
 def circle(radius: float, half_width: float = 3.0, clockwise: bool = False) -> Track:

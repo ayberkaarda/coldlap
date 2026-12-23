@@ -9,8 +9,8 @@ from enum import StrEnum
 
 import numpy as np
 
-from direksiyon.compiled import Floats, kernel
-from direksiyon.track.model import Track
+from coldlap.compiled import Floats, kernel
+from coldlap.track.model import Track
 
 MIN_LENGTH = 80.0
 MAX_LENGTH = 1500.0

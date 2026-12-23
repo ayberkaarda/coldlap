@@ -13,10 +13,10 @@ from enum import IntEnum
 import numpy as np
 from scipy.interpolate import CubicSpline
 
-from direksiyon.compiled import Floats
-from direksiyon.track import geometry
-from direksiyon.track.model import SPACING, Track
-from direksiyon.track.validate import MIN_RADIUS, find_problem
+from coldlap.compiled import Floats
+from coldlap.track import geometry
+from coldlap.track.model import SPACING, Track
+from coldlap.track.validate import MIN_RADIUS, find_problem
 
 ATTEMPTS = 400
 

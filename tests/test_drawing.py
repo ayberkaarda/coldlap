@@ -5,11 +5,11 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from direksiyon.compiled import Floats
-from direksiyon.track import Reason, find_problem
-from direksiyon.track.drawing import HALF_WIDTH, MAX_SHIFT, repair
-from direksiyon.track.generate import Split, generate
-from direksiyon.track.model import Track
+from coldlap.compiled import Floats
+from coldlap.track import Reason, find_problem
+from coldlap.track.drawing import HALF_WIDTH, MAX_SHIFT, repair
+from coldlap.track.generate import Split, generate
+from coldlap.track.model import Track
 from tests.shapes import circle, stadium
 
 

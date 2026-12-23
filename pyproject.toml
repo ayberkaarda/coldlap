@@ -1,5 +1,5 @@
 [project]
-name = "direksiyon"
+name = "coldlap"
 version = "0.1.0"
 description = "A policy that drives tracks it has never seen, trained on a CPU and tested against a computed reference lap"
 readme = "README.md"
@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.scripts]
-direksiyon = "direksiyon.cli:app"
+coldlap = "coldlap.cli:app"
 
 [dependency-groups]
 dev = [
@@ -71,6 +71,11 @@ warn_unreachable = true
 [[tool.mypy.overrides]]
 module = ["numba.*", "casadi.*", "scipy.*", "pyarrow.*", "onnx.*", "onnxruntime.*", "onnxscript.*"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+# Parts of PyTorch have no types.
+disallow_untyped_calls = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

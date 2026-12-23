@@ -8,10 +8,10 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from direksiyon.compiled import Floats, kernel
-from direksiyon.track import geometry
-from direksiyon.track.model import SPACING, Track
-from direksiyon.track.validate import (
+from coldlap.compiled import Floats, kernel
+from coldlap.track import geometry
+from coldlap.track.model import SPACING, Track
+from coldlap.track.validate import (
     MAX_LENGTH,
     MIN_LENGTH,
     MIN_RADIUS,

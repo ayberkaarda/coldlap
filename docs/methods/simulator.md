@@ -59,7 +59,7 @@ A ray sees only the stretch of road around the car. If another part of the track
 
 ## Speed
 
-`direksiyon bench` measures time steps with all sensors, including the restart of failed cars. On a Ryzen 5 7600:
+`coldlap bench` measures time steps with all sensors, including the restart of failed cars. On a Ryzen 5 7600:
 
 | Threads | Car steps per second |
 |---|---|

@@ -2,7 +2,7 @@ import json
 
 from typer.testing import CliRunner
 
-from direksiyon.cli import app
+from coldlap.cli import app
 
 
 def test_bench_reports_speed_and_origin() -> None:

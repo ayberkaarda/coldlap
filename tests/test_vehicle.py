@@ -5,8 +5,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from direksiyon.compiled import Floats
-from direksiyon.sim import vehicle as v
+from coldlap.compiled import Floats
+from coldlap.sim import vehicle as v
 
 UNIT = st.floats(-1.0, 1.0)
 STATES = st.tuples(

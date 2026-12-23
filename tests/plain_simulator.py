@@ -6,8 +6,8 @@ It shares constants with the batched simulator but no function.
 import math
 from dataclasses import dataclass, field
 
-from direksiyon.sim import road, vehicle
-from direksiyon.track import Track
+from coldlap.sim import road, vehicle
+from coldlap.track import Track
 
 type Point = tuple[float, float]
 

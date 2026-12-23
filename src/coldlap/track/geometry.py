@@ -8,7 +8,7 @@ import math
 
 import numpy as np
 
-from direksiyon.compiled import Floats, kernel
+from coldlap.compiled import Floats, kernel
 
 CURVATURE_REACH = 2
 """Nodes to each side that are used to measure the curvature of a node."""
