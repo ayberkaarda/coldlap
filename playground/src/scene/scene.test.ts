@@ -100,6 +100,39 @@ describe("placement", () => {
   });
 });
 
+describe("shapes on the canvas", () => {
+  const drawn = () => {
+    const places: [x: number, y: number][] = [];
+    const add = (x: number, y: number) => {
+      places.push([x, y]);
+    };
+    return { places, pen: { moveTo: add, lineTo: add } };
+  };
+  const camera = () => new Camera().place(0, 0, 2, 0, 0.3).lens(880, 720, 500, 1440);
+  const square = (x: number, y: number): Spot[] => [
+    [x, y, 0],
+    [x + 2, y, 0],
+    [x + 2, y + 2, 0],
+    [x, y + 2, 0],
+  ];
+
+  test("nothing far beside the camera reaches the canvas, which cannot take huge numbers", () => {
+    const { places, pen } = drawn();
+    for (let aside = -60; aside <= 60; aside++) polygon(pen, camera(), square(-0.5, aside));
+    expect(places.length).toBeGreaterThan(0);
+    expect(Math.max(...places.flat().map(Math.abs))).toBeLessThan(10_000);
+  });
+
+  test("a body projects as each of its corners does", () => {
+    const place = camera().forBody(12, -3, 0.7)([0.5, -0.4, 0.3]);
+    const [cos, sin] = [Math.cos(0.7), Math.sin(0.7)];
+    const same = camera().project(12 + 0.5 * cos + 0.4 * sin, -3 + 0.5 * sin - 0.4 * cos, 0.3);
+    place.forEach((value, i) => {
+      expect(value).toBeCloseTo(same[i] ?? NaN, 8);
+    });
+  });
+});
+
 describe("laps and time", () => {
   const track = oval();
   const road = new SceneRoad(track, centred(track, true));

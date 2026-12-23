@@ -233,7 +233,7 @@ export class RideScene implements Painter {
     const above = focal / this.#scale;
     const part = this.#height;
     if (part <= 0 || pose === null || this.rider === null) {
-      return camera.place(0, 0, above, NORTH, DOWN).lens(focal, width / 2, height / 2);
+      return camera.place(0, 0, above, NORTH, DOWN).lens(focal, width / 2, height / 2, width);
     }
     const fast = clamp(pose.speed / 20);
     const eased = easeInOut(part);
@@ -255,7 +255,7 @@ export class RideScene implements Painter {
         yaw,
         tilt,
       )
-      .lens(focal * (1 - 0.09 * fast * eased), width / 2, mix(height / 2, centreY, turned));
+      .lens(focal * (1 - 0.09 * fast * eased), width / 2, mix(height / 2, centreY, turned), width);
   }
 
   #paintScene(c: CanvasRenderingContext2D): void {

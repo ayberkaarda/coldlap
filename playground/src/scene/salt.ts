@@ -80,7 +80,7 @@ const NEAREST = 0.8;
 
 /** Cracks around the car, thicker and with a bright rim close to the camera. */
 export function drawCracks(frame: Frame, opacity: number): void {
-  const { c, camera, detail, width } = frame;
+  const { c, camera, detail, height } = frame;
   const reach = REACH[detail];
   const [aheadX, aheadY] = camera.direction;
   const x = camera.x + aheadX * reach * 0.8;
@@ -92,10 +92,11 @@ export function drawCracks(frame: Frame, opacity: number): void {
     const distance = Math.hypot(from[0] - camera.x, from[1] - camera.y, camera.z);
     if (distance > reach) return;
     const start = camera.project(from[0], from[1], 0);
-    if (start[0] < -300 || start[0] > width + 300) return;
     const middle = camera.project(bend[0], bend[1], 0);
     const end = camera.project(to[0], to[1], 0);
     if (middle[2] < NEAREST || end[2] < NEAREST) return;
+    if (camera.isOutside([start, middle, end])) return;
+    if (Math.min(start[1], middle[1], end[1]) > height + 4) return;
     const path = paths[BANDS.findIndex((band) => distance < band.until)]!;
     path.moveTo(start[0], start[1]);
     path.lineTo(middle[0], middle[1]);

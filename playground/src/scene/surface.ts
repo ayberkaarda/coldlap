@@ -275,18 +275,23 @@ function drawStartLine({ c, camera }: Frame, road: SceneRoad): void {
 }
 
 const TRACE_REACH = 60;
+/** Metres beside the picture up to which a line goes on, so that none ends within it. */
+const TRACE_MARGIN = 4;
 
 /** Where earlier attempts drove: one thin line each, all in one path. */
-export function drawTraces({ c, camera }: Frame, laps: readonly Lap[]): void {
+export function drawTraces({ c, camera, width }: Frame, laps: readonly Lap[]): void {
+  const spread = width / 2 / camera.focal;
   c.beginPath();
   for (const lap of laps) {
     let down = false;
     for (let i = 0; i < lap.driven; i += 2) {
       const { x, y } = lap.poses[i]!;
+      const depth = camera.depth(x, y, 0);
       const near =
         Math.abs(x - camera.x) < TRACE_REACH &&
         Math.abs(y - camera.y) < TRACE_REACH &&
-        camera.depth(x, y, 0) > 1;
+        depth > 1 &&
+        Math.abs(camera.aside(x, y)) < depth * spread + TRACE_MARGIN;
       if (near) {
         const at = camera.project(x, y, 0);
         if (down) c.lineTo(at[0], at[1]);
