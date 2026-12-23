@@ -1,6 +1,6 @@
 [project]
 name = "coldlap"
-version = "0.1.0"
+version = "1.0.0"
 description = "A policy that drives tracks it has never seen, trained on a CPU and tested against a computed reference lap"
 readme = "README.md"
 license = "Apache-2.0"
