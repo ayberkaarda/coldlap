@@ -203,10 +203,15 @@ test.describe("on a phone of 360 px", () => {
 
   test("keeps the figures below the text at every one of 14 stages", async ({ page }) => {
     const last = 13;
+    let tracks = "";
     await page.route("**/site.json", async (route) => {
       const response = await route.fetch();
-      const site = (await response.json()) as { stages: { decisions: number }[] };
+      const site = (await response.json()) as {
+        tracks: number;
+        stages: { decisions: number }[];
+      };
       const { stages } = site;
+      tracks = String(site.tracks);
       // The last stage has driven for 240 hours.
       site.stages = Array.from({ length: last + 1 }, (_, i) => {
         const from = Math.round((i / last) * (stages.length - 1));
@@ -221,7 +226,7 @@ test.describe("on a phone of 360 px", () => {
     const figures = page.locator(".figure");
     for (let stage = 0; stage <= last; stage++) {
       await page.getByRole("slider").fill(String(stage));
-      await expect(text).toContainText("200", { timeout: 30_000 });
+      await expect(text).toContainText(tracks, { timeout: 30_000 });
       const above = await text.boundingBox();
       const below = await figures.boundingBox();
       expect((below?.y ?? 0) - (above?.y ?? 0) - (above?.height ?? 0)).toBeGreaterThan(8);
