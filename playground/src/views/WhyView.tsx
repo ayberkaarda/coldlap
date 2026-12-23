@@ -4,14 +4,14 @@ import { useClock } from "../hooks/use-clock.ts";
 import type { Recording } from "../replay/recording.ts";
 import { sense } from "../replay/sense.ts";
 import { Clock } from "../scene/clock.ts";
-import { CurvesPainter, type CurvesLayout } from "../scene/curves.ts";
+import { CurvesPainter } from "../scene/curves.ts";
 import { RecordedLap } from "../scene/lap.ts";
 import { rideLayout } from "../scene/layout.ts";
 import { BLUE, RED } from "../scene/palette.ts";
 import { liftPose } from "../scene/placement.ts";
-import { ReliefScene, type ReliefLayout } from "../scene/relief.ts";
+import { ReliefScene } from "../scene/relief.ts";
 import { RideScene } from "../scene/ride.ts";
-import { placeSigns, type SignRoom } from "../scene/signs.ts";
+import { placeSigns } from "../scene/signs.ts";
 import { fill } from "../words/format.ts";
 import { bendName, sectionFacts, whyFigure, whyHeadline } from "../words/why.ts";
 import { reached } from "../words/ride.ts";
@@ -19,55 +19,14 @@ import { Tabs, TallTop, Title, WideTop } from "./Header.tsx";
 import type { PageProps } from "./page-props.ts";
 import { isRoomy } from "./sizes.ts";
 import { Stage } from "./Stage.tsx";
+import { whyBoxes } from "./why-boxes.ts";
 import { useWords } from "./words.ts";
 
 interface Props extends PageProps {
   readonly lap: Recording;
 }
 
-const WIDE = { panel: 422, signs: 4, sign: [104, 50] } as const;
-const TALL = { panel: 374, signs: 3, sign: [82, 44] } as const;
 const THUMB = 18;
-
-/** Boxes of the page in pixels: the picture above, the curves and the slider below. */
-function measures(width: number, height: number, tall: boolean, roomy: boolean) {
-  const { panel } = tall ? TALL : WIDE;
-  const { sign } = roomy ? WIDE : TALL;
-  const above = height - panel;
-  const inset = tall ? 0 : roomy ? 410 : 300;
-  const relief: ReliefLayout = {
-    width,
-    height: above,
-    tall,
-    box: tall
-      ? { left: 14, right: width - 14, top: 206, bottom: above - 8 }
-      : { left: roomy ? 446 : 370, right: width - 34, top: 138, bottom: above - 10 },
-  };
-  const curves: CurvesLayout = tall
-    ? { width, height: 162, left: 16, right: width - 16, top: 38, compact: true }
-    : {
-        width: width - inset - 8,
-        height: 322,
-        left: 172,
-        right: width - inset - 167,
-        top: 29,
-        compact: false,
-      };
-  const signs: SignRoom = {
-    width: sign[0],
-    height: sign[1],
-    left: 8,
-    right: width - 8,
-    top: tall ? 146 : 76,
-    taken: tall
-      ? []
-      : [
-          [0, 0, roomy ? 440 : 370, above],
-          [width - 200, 0, width, 124],
-        ],
-  };
-  return { panel, above, inset, relief, curves, signs };
-}
 
 /** Where the lap is slow, and where it loses time to the computed reference. */
 export function WhyView({ size, road, sceneRoad, lap, onView }: Props) {
@@ -75,11 +34,8 @@ export function WhyView({ size, road, sceneRoad, lap, onView }: Props) {
   const { text, number, signed } = words;
   const { width, height, tall } = size;
   const roomy = isRoomy(size);
-  const boxes = useMemo(
-    () => measures(width, height, tall, roomy),
-    [width, height, tall, roomy],
-  );
-  const signCount = tall ? TALL.signs : WIDE.signs;
+  const boxes = useMemo(() => whyBoxes({ width, height, tall }), [width, height, tall]);
+  const { signCount } = boxes;
   const study = useMemo(
     () => studyLap(road.track, lap, road.reference, signCount),
     [road, lap, signCount],
@@ -194,7 +150,7 @@ export function WhyView({ size, road, sceneRoad, lap, onView }: Props) {
   }
 
   const figure = whyFigure(words, study, lap);
-  const headline = whyHeadline(words, study, lap, tall);
+  const headline = whyHeadline(words, study, lap, tall ? 0 : signs.length);
   const slider = (left: number, right: number, top: number) => (
     <input
       type="range"

@@ -45,7 +45,9 @@ function patternText({ text }: Words, sections: readonly Section[]): string {
   return straights >= 0.5 ? text.whyStraights : text.whySmall;
 }
 
-function signsText(words: Words, { worst, total }: Study): string | null {
+function signsText(words: Words, study: Study, count: number): string | null {
+  const { total } = study;
+  const worst = study.worst.slice(0, count);
   const { text, number } = words;
   if (worst.length === 0) return null;
   if (total === null) {
@@ -60,15 +62,15 @@ function signsText(words: Words, { worst, total }: Study): string | null {
   return fill(text.whyShare, { count: counted(words, worst.length), share: number(share) });
 }
 
-/** With `short`, nothing is said about the signs. */
+/** `signCount` is the number of signs that the text explains. With 0 it says nothing about them. */
 export function whyHeadline(
   words: Words,
   study: Study,
   lap: Recording,
-  short = false,
+  signCount = study.worst.length,
 ): Headline {
   const { text, number } = words;
-  const signs = short ? null : signsText(words, study);
+  const signs = signsText(words, study, signCount);
   const sentences: (string | null)[] = [];
   if (lap.ending === "out_of_time") sentences.push(stoppedText(words, lap));
   if (study.reference === null) {
