@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+@theme {
+  --font-sans: "Archivo Variable", "Segoe UI", sans-serif;
+  --color-ink: #1b222a;
+  --color-salt: #f6f7f5;
+  --color-car: #c4261e;
+  --color-reference: #1f5fa8;
+  --color-missing: #ffc832;
+}
+
+@layer base {
+  body {
+    background: var(--color-salt);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-car);
+    outline-offset: 3px;
+  }
+}

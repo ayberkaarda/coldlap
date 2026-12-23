@@ -1,0 +1,79 @@
+[project]
+name = "direksiyon"
+version = "0.1.0"
+description = "A policy that drives tracks it has never seen, trained on a CPU and tested against a computed reference lap"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = "==3.13.*"
+dependencies = [
+    "numba==0.68.1",
+    "numpy==2.5.5",
+    "pyarrow==27.0.0",
+    "pydantic==2.14.4",
+    "scipy==1.18.1",
+    "tensorboard==2.22.0",
+    "torch==2.16.0",
+    "typer==0.29.5",
+]
+
+[project.scripts]
+direksiyon = "direksiyon.cli:app"
+
+[dependency-groups]
+dev = [
+    "casadi==3.8.2",
+    "hypothesis==6.177.3",
+    "mypy==2.5.0",
+    "onnx==1.24.0",
+    "onnxruntime==1.32.0",
+    "onnxscript==0.7.2",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14"]
+build-backend = "uv_build"
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv]
+required-version = "==0.13.9"
+environments = [
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["A", "ANN", "ARG", "B", "C4", "E", "F", "I", "N", "NPY", "PL", "PT", "PTH", "RET", "RUF", "S", "SIM", "T20", "TC", "UP", "W"]
+ignore = ["PLR0913", "PLR2004", "TC001", "TC002", "TC003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.mypy]
+strict = true
+python_version = "3.13"
+files = ["src", "tests"]
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["numba.*", "casadi.*", "scipy.*", "pyarrow.*", "onnx.*", "onnxruntime.*", "onnxscript.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config"
+xfail_strict = true
+markers = ["slow: takes more than a few seconds"]
