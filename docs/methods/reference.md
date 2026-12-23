@@ -24,11 +24,13 @@ A plan that uses all of the grip leaves nothing for corrections. So the plan kee
 | 4 | 93 % | 0.30 m |
 | 5 | 88 % | 0.45 m |
 
-REFTABLE
+On the 500 test tracks, every track got a reference and the solver always converged. 292 were accepted with the first attempt, 168 with the second, 36 with the third and 4 with the fourth. The 252 rejected laps in between are counted in [`results/reference-test.json`](../../results/reference-test.json), next to the lap times.
+
+The first reserve that works is not the smallest one that would, so a slightly faster lap often exists.
 
 ## Hand-written driver
 
-It follows the same least-curvature path by steering at a point ahead (pure pursuit) and follows a speed profile that uses part of the grip. This is what an afternoon of ordinary control engineering gives.
+It follows the same least-curvature path by steering at a point ahead (pure pursuit) and follows a speed profile that uses part of the grip. This is what an afternoon of ordinary control engineering gives. The share of the grip was chosen on 200 validation tracks: with 70 % it finished all of them, with 75 % 199, with 80 % 196. It uses 75 %.
 
 ## A mistake worth noting
 
