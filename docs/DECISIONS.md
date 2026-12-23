@@ -11,3 +11,4 @@ Small choices that are cheap to reverse. Larger ones are in [docs/adr](adr).
 | 2026-12-23 | A track is stored as nodes one metre apart, not as spline coefficients | The simulator needs nodes, and drawings then need no spline solver in the browser |
 | 2026-12-23 | The generator widens tight bends instead of rejecting them | Rejection left almost only ovals |
 | 2026-12-23 | A car fails when its side crosses the edge, not its centre | It matches what a visitor sees |
+| 2026-12-23 | The page does not show how uncertain the policy is | The spread is one learned number per action and the same in every situation, so a display would suggest knowledge that the policy does not have. The page shows the rays, steering and throttle |
