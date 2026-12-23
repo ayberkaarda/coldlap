@@ -16,9 +16,6 @@ export interface Placement {
   readonly y: number;
 }
 
-/** A stroke is drawn in scene metres, so its track stays exactly where it was drawn. */
-export const asDrawn: Placement = { turn: 0, x: 0, y: 0 };
-
 export function toScene(place: Placement, x: number, y: number): [x: number, y: number] {
   const cos = Math.cos(place.turn);
   const sin = Math.sin(place.turn);

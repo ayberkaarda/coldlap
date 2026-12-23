@@ -117,11 +117,6 @@ export class RideScene implements Painter {
     return this.#goal === 1 ? this.#height < 0.86 : this.#height > 0.04;
   }
 
-  /** Pixels per metre of the map. */
-  get scale(): number {
-    return this.#scale;
-  }
-
   /** Metres on the ground for a place on the map. */
   toGround(x: number, y: number): [x: number, y: number] {
     return [(x - this.#layout.width / 2) / this.#scale, (y - this.#layout.height / 2) / this.#scale];
