@@ -5,19 +5,310 @@
   --font-sans: "Archivo Variable", "Segoe UI", sans-serif;
   --color-ink: #1b222a;
   --color-salt: #f6f7f5;
+  --color-sheet: #eeeeea;
+  --color-sky: #e2e9ec;
   --color-car: #c4261e;
-  --color-reference: #1f5fa8;
-  --color-missing: #ffc832;
+  --color-reference: #205c9e;
+  --color-missing: #ffc933;
+  --color-chosen: #ffd24a;
 }
 
 @layer base {
-  body {
+  html {
     background: var(--color-salt);
     color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-weight: 500;
+  }
+
+  button,
+  select {
+    cursor: pointer;
   }
 
   :focus-visible {
     outline: 3px solid var(--color-car);
     outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .brand {
+    font-weight: 800;
+    font-stretch: 125%;
+    letter-spacing: 0.02em;
+  }
+
+  .headline {
+    font-weight: 700;
+    font-stretch: 108%;
+    letter-spacing: -0.01em;
+  }
+
+  /* Hides the cracks of the salt between and close around the letters, without an edge. */
+  .map-label {
+    --halo: var(--color-sheet);
+    text-shadow:
+      0 0 2px var(--halo),
+      0 0 3px var(--halo),
+      0 0 5px var(--halo),
+      0 0 5px var(--halo),
+      0 0 8px var(--halo),
+      0 0 8px var(--halo),
+      0 0 12px var(--halo),
+      0 0 12px var(--halo);
+  }
+
+  .wider {
+    font-stretch: 105%;
+  }
+
+  .figure {
+    font-weight: 700;
+    font-stretch: 112%;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .figure-unit {
+    font-weight: 600;
+    font-stretch: 100%;
+    letter-spacing: 0;
+  }
+
+  .button {
+    box-sizing: border-box;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 4px;
+    background: var(--color-ink);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+      background 0.15s,
+      transform 0.12s;
+  }
+
+  .button:hover {
+    background: #37424e;
+  }
+
+  .button:active {
+    transform: translateY(1px);
+  }
+
+  .button-quiet {
+    background: var(--color-salt);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+  }
+
+  .button-quiet:hover {
+    background: #dfe5e6;
+  }
+
+  .button[aria-pressed="true"] {
+    background: var(--color-chosen);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+  }
+
+  .button:disabled {
+    background: #c9cfd1;
+    color: #4c565f;
+    box-shadow: none;
+    cursor: default;
+  }
+
+  /* Buttons that share a row on a narrow screen. */
+  .button-row > .button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 4px;
+  }
+
+  /* Three buttons only fit if the longer names get more room. */
+  .button-row:has(> :nth-child(3)) > .button {
+    flex-basis: auto;
+  }
+
+  @media (width < 380px) {
+    .button-row > .button {
+      font-size: 15px;
+    }
+  }
+
+  .tab {
+    height: 44px;
+    padding: 0 2px;
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* On a touch screen the line would stay after a tap. */
+  @media (hover: hover) {
+    .tab:hover {
+      box-shadow: inset 0 -3px 0 var(--color-ink);
+    }
+  }
+
+  .tab[aria-current="page"] {
+    font-weight: 700;
+    box-shadow: inset 0 -3px 0 var(--color-car);
+  }
+
+  .tab-low[aria-current="page"] {
+    box-shadow: inset 0 3px 0 var(--color-car);
+  }
+
+  .road-choice {
+    height: 32px;
+    padding: 0 24px 0 6px;
+    appearance: none;
+    border-radius: 3px;
+    background: transparent
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231b222a' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E")
+      no-repeat right 6px center;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .road-choice:hover {
+    background-color: rgb(246 247 245 / 0.6);
+  }
+
+  .road-choice option {
+    background: var(--color-salt);
+    color: var(--color-ink);
+  }
+
+  .sheet {
+    border-radius: 3px;
+    box-shadow: 0 0 0 2px var(--color-ink);
+    overflow: hidden;
+  }
+
+  .sign {
+    position: absolute;
+    border: 2px solid var(--color-ink);
+    border-radius: 3px;
+    background: #f7f8f6;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .sign:hover {
+    background: #ffeaa8;
+  }
+
+  .sign[aria-pressed="true"] {
+    background: var(--color-chosen);
+  }
+
+  .control-point {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .control-point::after {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border: 3px solid var(--color-car);
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .control-point:focus-visible::after {
+    background: var(--color-car);
+  }
+
+  .pedal-button {
+    display: grid;
+    place-items: center;
+    border-radius: 4px;
+    background: rgb(246 247 245 / 0.92);
+    box-shadow: inset 0 0 0 2px var(--color-ink);
+    font-size: 15px;
+    font-weight: 700;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .pedal-button[data-down="true"] {
+    background: var(--color-chosen);
+  }
+
+  .slider {
+    height: 44px;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .slider::-webkit-slider-runnable-track {
+    height: 2px;
+    background: var(--color-ink);
+  }
+
+  .slider::-webkit-slider-thumb {
+    width: 18px;
+    height: 34px;
+    margin-top: -16px;
+    appearance: none;
+    border: 2px solid #fff;
+    border-radius: 4px;
+    background: var(--color-car);
+    box-shadow: 0 1px 4px rgb(20 30 40 / 0.4);
+  }
+
+  .slider::-moz-range-track {
+    height: 2px;
+    background: var(--color-ink);
+  }
+
+  .slider::-moz-range-thumb {
+    width: 14px;
+    height: 30px;
+    border: 2px solid #fff;
+    border-radius: 4px;
+    background: var(--color-car);
+    box-shadow: 0 1px 4px rgb(20 30 40 / 0.4);
+  }
+
+  .slider:focus-visible {
+    outline: 0;
+  }
+
+  .slider:focus-visible::-webkit-slider-thumb {
+    outline: 3px solid var(--color-car);
+    outline-offset: 2px;
+  }
+
+  .slider:focus-visible::-moz-range-thumb {
+    outline: 3px solid var(--color-car);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
   }
 }

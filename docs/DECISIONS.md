@@ -11,3 +11,5 @@ Small choices that are cheap to reverse. Larger ones are in [docs/adr](adr).
 | 2026-12-23 | A track is stored as nodes one metre apart, not as spline coefficients | The simulator needs nodes, and drawings then need no spline solver in the browser |
 | 2026-12-23 | The generator widens tight bends instead of rejecting them | Rejection left almost only ovals |
 | 2026-12-23 | A car fails when its side crosses the edge, not its centre | It matches what a visitor sees |
+| 2026-12-23 | The page does not show how uncertain the policy is | The spread is one learned number per action and the same in every situation, so a display would suggest knowledge that the policy does not have. The page shows the rays, steering and throttle |
+| 2026-12-23 | The page drives with the main policy that finished most of the 200 validation tracks (seed 5) | Visitors should meet the best driver there is. The tables still report the median of all five seeds. On a plain three-lobed loop, drawn in 288 sizes and starting places, the other seeds finished 77 % to 98 % and this one all |
