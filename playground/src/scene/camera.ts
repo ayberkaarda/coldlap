@@ -97,7 +97,7 @@ export class Camera {
   }
 }
 
-type Pen = Pick<CanvasPath, "moveTo" | "lineTo" | "closePath">;
+type Pen = Pick<CanvasPath, "moveTo" | "lineTo">;
 
 /** Adds a polygon to a path and cuts it at the near plane. */
 export function polygon(pen: Pen, camera: Camera, corners: readonly Spot[]): void {
@@ -128,7 +128,9 @@ export function polygon(pen: Pen, camera: Camera, corners: readonly Spot[]): voi
     if (i === 0) pen.moveTo(at[0], at[1]);
     else pen.lineTo(at[0], at[1]);
   });
-  pen.closePath();
+  // `closePath` becomes slow in paths with thousands of corners, as for the shadows of many cars.
+  const start = camera.project(...visible[0]!);
+  pen.lineTo(start[0], start[1]);
 }
 
 /** The same, for a polygon that has to add to others of the same fill instead of cutting them. */

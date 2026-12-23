@@ -105,7 +105,7 @@ export function Title({ headline, tall, width, plate = false, corner, children }
       className={`pointer-events-none absolute ${place} ${background}`}
       style={{ maxWidth: width }}
     >
-      <div aria-live="polite" className={children ? "min-h-[110px]" : ""}>
+      <div aria-live="polite" className={children ? "min-h-[110px] pb-1.5" : ""}>
         {corner !== undefined && <div className="float-right" style={corner} />}
         <h1 className={`headline ${tall ? "text-[22px]/[26px]" : "text-[30px]/[36px]"}`}>
           {headline.title}

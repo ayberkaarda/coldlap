@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useState } from "react";
 import { useClock } from "../hooks/use-clock.ts";
+import type { Recording } from "../replay/recording.ts";
 import { Clock } from "../scene/clock.ts";
 import { LanesPainter } from "../scene/lanes.ts";
 import { RecordedLap, type Lap } from "../scene/lap.ts";
@@ -81,10 +82,16 @@ export function LearnView({ size, state, playground, road, sceneRoad, onView }: 
     );
   }, [scene, size, width, stageHeight, tall, panel]);
 
-  const laps = useMemo(
-    () => attempts.map((lap) => (lap === null ? null : new RecordedLap(lap, sceneRoad))),
-    [attempts, sceneRoad],
-  );
+  // Laps arrive one after the other, and those that are already here are not built again.
+  const built = useMemo(() => {
+    const laps = new WeakMap<Recording, RecordedLap>();
+    return (recording: Recording) => {
+      const lap = laps.get(recording) ?? new RecordedLap(recording, sceneRoad);
+      laps.set(recording, lap);
+      return lap;
+    };
+  }, [sceneRoad]);
+  const laps = useMemo(() => attempts.map((lap) => lap && built(lap)), [attempts, built]);
   const watch = Math.max(
     SHORTEST_WATCH,
     ...laps.map((lap) => (lap === null || lap.ending === "out_of_time" ? 0 : lap.last)),
@@ -94,7 +101,7 @@ export function LearnView({ size, state, playground, road, sceneRoad, onView }: 
     const lap = laps[chosen] ?? null;
     scene.road = sceneRoad;
     scene.rider = lap && { lap, paint: RED };
-    scene.attempts = laps.filter((other, i) => other !== null && i !== chosen).map((other) => other as RecordedLap);
+    scene.attempts = laps.filter((_, i) => i !== chosen).filter((other) => other !== null);
     scene.traces = laps.slice(0, chosen).filter((other) => other !== null);
     scene.boards = laps.flatMap((other, i) => {
       const stage = stages[i];
