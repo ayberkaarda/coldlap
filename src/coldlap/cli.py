@@ -86,3 +86,27 @@ def evaluate(
     if laps.finished.any():
         speed = chosen.length[laps.finished] / laps.time[laps.finished]
         typer.echo(f"mean speed  {float(np.median(speed)):7.2f} m/s (median of the finished laps)")
+
+
+@app.command()
+def reference(
+    file: Annotated[Path, typer.Argument(help="JSON file for the lap times.")],
+    split: Annotated[Split, typer.Option(parser=lambda name: Split[name.upper()])],
+    tracks: Annotated[int, typer.Option(min=1)] = 200,
+    workers: Annotated[int, typer.Option(min=1, help="Processes.")] = 8,
+) -> None:
+    """Compute reference laps for a set of tracks."""
+    # CasADi is a development dependency, so only this command needs it.
+    from coldlap.reference.compute import reference_times  # noqa: PLC0415
+
+    def report(done: int) -> None:
+        if done % 50 == 0:
+            typer.echo(f"{done} of {tracks}")
+
+    result = reference_times(split, tracks, workers, report)
+    file.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    found = sum(time is not None for time in result.times)
+    first = sum(n == 1 for n in result.attempts)
+    typer.echo(f"references       {found} of {tracks}, {first} with the first attempt")
+    typer.echo(f"solver failures  {result.unsolved}")
+    typer.echo(f"rejected laps    {result.rejected}")
