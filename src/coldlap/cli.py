@@ -8,7 +8,8 @@ import typer
 
 from coldlap import __version__, provenance
 from coldlap.bench import simulator_speed
-from coldlap.evaluate.figures import failure_gallery, learning_curves, read_curve
+from coldlap.compiled import Floats
+from coldlap.evaluate.figures import drawing_sheet, failure_gallery, learning_curves, read_curve
 from coldlap.evaluate.study import Entry, Study, run_study, table
 from coldlap.export.golden import write_golden, write_policy_golden
 from coldlap.export.site import export_site
@@ -106,9 +107,12 @@ def evaluate(
     baseline: Annotated[Baseline | None, typer.Option(help="Instead of policies.")] = None,
     name: Annotated[str, typer.Option(help="Name of the result.")] = "policies",
     output: Annotated[Path | None, typer.Option(help="JSON file for the result.")] = None,
-    gallery: Annotated[Path | None, typer.Option(help="SVG file for the worst tracks.")] = None,
+    gallery: Annotated[
+        Path | None, typer.Option(help="SVG file for the worst tracks, or for all drawings.")
+    ] = None,
 ) -> None:
     """Drive one lap per track with every policy and summarise the results."""
+    strokes: list[Floats] | None = None
     if split is Split.DRAWING:
         strokes, refused = drawings(tracks)
         repaired = [repair(stroke).track for stroke in strokes]
@@ -148,7 +152,12 @@ def evaluate(
     if output is not None:
         output.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8", newline="\n")
     if gallery is not None:
-        gallery.write_text(failure_gallery(result, chosen.tracks), encoding="utf-8", newline="\n")
+        picture = (
+            failure_gallery(result, chosen.tracks)
+            if strokes is None
+            else drawing_sheet(result, strokes, chosen.tracks)
+        )
+        gallery.write_text(picture, encoding="utf-8", newline="\n")
 
 
 @app.command()

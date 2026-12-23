@@ -7,7 +7,12 @@ from typer.testing import CliRunner
 
 from coldlap import provenance
 from coldlap.cli import app
-from coldlap.evaluate.figures import failure_gallery, learning_curves, worst_tracks
+from coldlap.evaluate.figures import (
+    drawing_sheet,
+    failure_gallery,
+    learning_curves,
+    worst_tracks,
+)
 from coldlap.evaluate.study import Entry, Study, run_study
 from coldlap.sim.batch import Fleet
 from coldlap.track import TrackSet
@@ -40,6 +45,16 @@ def test_a_gallery_without_failures_is_empty_but_valid(study: tuple[Study, Track
         failure_gallery(result.model_copy(update={"failures": ()}), tracks.tracks)
     )
     assert "0 of 5 tracks" in "".join(picture.itertext())
+
+
+def test_the_sheet_shows_every_drawing(study: tuple[Study, TrackSet]) -> None:
+    result, tracks = study
+    strokes = [track.points for track in tracks.tracks]
+    picture = ET.fromstring(drawing_sheet(result, strokes, tracks.tracks))
+    lines = [p for p in picture.iter() if p.get("stroke-width") == "1.0"]
+    crosses = [p for p in picture.iter() if p.get("stroke-width") == "2"]
+    assert len(lines) == 5
+    assert len(crosses) == len(result.failures)
 
 
 def test_the_curve_shows_the_median() -> None:

@@ -144,3 +144,45 @@ def failure_gallery(study: Study, tracks: Sequence[Track], count: int = 12) -> s
         parts.append(_text(corner[0], corner[1] + cell - 5, facts, MUTED, size=12))
     height = head + rows * (cell + 14) + 8
     return _picture(columns * cell + 32, height, "Tracks on which policies fail", parts)
+
+
+def drawing_sheet(study: Study, strokes: Sequence[Floats], tracks: Sequence[Track]) -> str:
+    """All drawings: the stroke in red over the repaired road, with a cross for every failure."""
+    columns, cell, head = 10, 104, 66
+    rows = math.ceil(len(tracks) / columns)
+    failed = {failure.track for failure in study.failures}
+    parts = [
+        _text(16, 26, f"The {len(tracks)} drawings, made by a model of a shaky hand", size=16),
+        _text(
+            16,
+            47,
+            "Grey: the repaired road. Red: the stroke. A cross marks where one of the "
+            f"{len(study.seeds)} policies left the road, on {len(failed)} drawings.",
+            MUTED,
+        ),
+    ]
+    for index, (stroke, track) in enumerate(zip(strokes, tracks, strict=True)):
+        low = track.points.min(axis=0)
+        size = track.points.max(axis=0) - low
+        scale = (cell - 34) / float(size.max())
+        corner = np.array([16 + index % columns * cell, head + index // columns * (cell + 8)])
+
+        def placed(
+            points: Floats, low: Floats = low, scale: float = scale, corner: Floats = corner
+        ) -> Floats:
+            return np.asarray(
+                corner + [8, cell - 22] + (points - low) * np.array([scale, -scale]),
+            )
+
+        width = max(3.0, 2.0 * float(track.half_width.mean()) * scale)
+        parts.append(_line(placed(track.points), "#c3cacf", width, closed=True))
+        parts.append(_line(placed(np.asarray(stroke)), ACCENT, 1.0))
+        for failure in study.failures:
+            if failure.track == index:
+                x, y = placed(np.array([[failure.x, failure.y]]))[0]
+                cross = f"M{x - 4:.1f} {y - 4:.1f}l8 8m0 -8l-8 8"
+                parts.append(f"<path d='{cross}' stroke='{SURFACE}' stroke-width='4.5'/>")
+                parts.append(f"<path d='{cross}' stroke='{INK}' stroke-width='2'/>")
+        parts.append(_text(corner[0], corner[1] + cell - 2, f"{index}", MUTED, size=11))
+    height = head + rows * (cell + 8) + 8
+    return _picture(columns * cell + 32, height, "All drawings of the test set", parts)
