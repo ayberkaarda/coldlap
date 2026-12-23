@@ -168,7 +168,7 @@ export function RideView(props: Props) {
   const isDriving = mode.name === "drive";
   const isRiding = isDriving && !scene.isFlying;
   const isOnMap = !isDriving && !scene.isFlying;
-  const canDraw = isOnMap && (mode.name === "map" || mode.name === "refused");
+  const canDraw = mode.name === "map" || mode.name === "refused";
   const isOver = clock.isOver && lap !== null;
   const hasLeft = isOver && lap.ending === "left_road";
   const pose = scene.rider?.lap.at(clock.time) ?? null;
@@ -234,6 +234,7 @@ export function RideView(props: Props) {
           if (!canDraw || event.button > 0) return;
           event.preventDefault();
           event.currentTarget.setPointerCapture(event.pointerId);
+          scene.landOnMap();
           stroke.current = new StrokeBuilder(0.3);
           extend(stroke.current, event);
         }}
