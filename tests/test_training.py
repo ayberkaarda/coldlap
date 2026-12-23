@@ -18,6 +18,7 @@ from coldlap.learn.training import (
     train,
 )
 from coldlap.sim import observation, vehicle
+from coldlap.sim.batch import Fleet
 from coldlap.track import TrackSet
 from coldlap.track.generate import Split, generate
 from tests.shapes import circle
@@ -35,7 +36,13 @@ SHORT = TrainingConfig(
 
 def test_lap_time_is_measured_between_two_steps() -> None:
     tracks = TrackSet([circle(20.0, 4.0), circle(35.0, 4.0)])
-    laps = drive_laps(tracks, lambda seen: _follow(seen, 6.0))
+
+    def driver(fleet: Fleet) -> Floats:
+        seen = np.empty((len(fleet), observation.SIZE))
+        observation.observe(fleet, seen)
+        return _follow(seen, 6.0)
+
+    laps = drive_laps(tracks, driver)
     assert laps.finished.all()
     assert not laps.failed.any()
     np.testing.assert_allclose(laps.distance, tracks.length)
@@ -51,10 +58,7 @@ def test_lap_time_is_measured_between_two_steps() -> None:
 def test_a_car_that_fails_or_waits_has_no_lap_time() -> None:
     tracks = TrackSet([circle(20.0)] * 2)
 
-    def one_waits(seen: Floats) -> Floats:
-        return np.array([[0.0, 1.0], [0.0, 0.0]])[: len(seen)]
-
-    laps = drive_laps(tracks, one_waits)
+    laps = drive_laps(tracks, lambda _: np.array([[0.0, 1.0], [0.0, 0.0]]))
     assert laps.failed.tolist() == [True, False]
     assert not laps.finished.any()
     assert np.isnan(laps.time).all()
@@ -89,7 +93,7 @@ def test_a_short_training_beats_chance_by_far(tmp_path: Path) -> None:
 
     tracks = TrackSet([generate(Split.VALIDATION, 1000 + i, 0.0) for i in range(100)])
     random = np.random.default_rng(0)
-    chance = drive_laps(tracks, lambda seen: random.uniform(-1.0, 1.0, (len(seen), 2)))
+    chance = drive_laps(tracks, lambda fleet: random.uniform(-1.0, 1.0, (len(fleet), 2)))
     trained = drive_laps(tracks, as_driver(stored.policy))
     assert chance.finishing_rate == 0.0
     # At least three times as far as chance, in the median of 100 unseen tracks.

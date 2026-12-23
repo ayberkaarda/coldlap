@@ -20,6 +20,7 @@ from coldlap.learn.driving import DrivingConfig, DrivingEnvironment, input_mask
 from coldlap.learn.policy import Policy
 from coldlap.learn.ppo import Learner, PpoConfig
 from coldlap.sim import observation
+from coldlap.sim.batch import Fleet
 from coldlap.track import TrackSet
 from coldlap.track.generate import Split, generate
 
@@ -102,11 +103,13 @@ def load_policy(path: Path) -> StoredPolicy:
 
 
 def as_driver(policy: Policy, hidden_inputs: tuple[str, ...] = ()) -> Driver:
-    """Drive with the policy, without randomness."""
+    """Drive with the policy, without randomness. It sees the observation and nothing else."""
     mask = input_mask(hidden_inputs)
 
     @torch.no_grad()
-    def drive(seen: Floats) -> Floats:
+    def drive(fleet: Fleet) -> Floats:
+        seen = np.empty((len(fleet), observation.SIZE))
+        observation.observe(fleet, seen)
         actions: Floats = policy(torch.from_numpy((seen * mask).astype(np.float32))).numpy()
         return actions
 
