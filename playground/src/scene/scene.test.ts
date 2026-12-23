@@ -83,6 +83,21 @@ describe("placement", () => {
     const { focal, centreY } = rideLayout("tall", 360, 640, 290);
     expect(centreY + 0.165 * focal).toBeLessThan(640 - 290);
   });
+
+  test.each([
+    [390, 844],
+    [360, 640],
+  ])("the whole car stays above the touch buttons at %i x %i", (width, height) => {
+    const { focal, centreY, pitch, distance } = rideLayout("tall", width, height, 178);
+    // As the scene places its camera behind a car at the origin that points along x.
+    const camera = new Camera()
+      .place(0.25 - Math.cos(pitch) * distance, 0, 0.42 + Math.sin(pitch) * distance, 0, pitch)
+      .lens(focal, width / 2, centreY);
+    const corners = [-0.94, 0.98].flatMap((x) => [-0.7, 0.7].map((y) => camera.project(x, y, 0)));
+    expect(Math.max(...corners.map(([, y]) => y))).toBeLessThan(height - 170);
+    expect(Math.min(...corners.map(([x]) => x))).toBeGreaterThan(0);
+    expect(Math.max(...corners.map(([x]) => x))).toBeLessThan(width);
+  });
 });
 
 describe("laps and time", () => {
