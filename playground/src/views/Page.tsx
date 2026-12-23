@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useKeptFocus } from "../hooks/use-kept-focus.ts";
 import { usePageSize } from "../hooks/use-page-size.ts";
 import { Clock } from "../scene/clock.ts";
 import { prefersStill } from "../scene/maths.ts";
@@ -64,6 +65,7 @@ export function Page({ playground }: { readonly playground: Playground }) {
     };
   }, [badLink, noticed]);
 
+  const root = useKeptFocus<HTMLElement>(view, '[aria-current="page"]');
   const { tall } = pageSize;
   const sceneRoad = useMemo(
     () =>
@@ -113,7 +115,7 @@ export function Page({ playground }: { readonly playground: Playground }) {
   };
 
   return (
-    <main className="relative overflow-hidden bg-sky" style={{ height: size.height }}>
+    <main ref={root} className="relative overflow-hidden bg-sky" style={{ height: size.height }}>
       {content()}
       <Notice>{badLink && !noticed ? text.badLink : null}</Notice>
       {state.failed && (

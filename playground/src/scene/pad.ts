@@ -25,6 +25,8 @@ export class PadPainter implements Painter {
   /** The stroke that is being drawn, in metres. */
   stroke: Float64Array | null = null;
   readonly #example: Float64Array;
+  /** The example line stands still together with the car. */
+  paused = false;
   readonly #still = prefersStill();
   #time = 0;
   #width = 1;
@@ -60,7 +62,7 @@ export class PadPainter implements Painter {
   }
 
   update(seconds: number): void {
-    this.#time = (this.#time + seconds) % PERIOD;
+    if (!this.paused) this.#time = (this.#time + seconds) % PERIOD;
   }
 
   signature(): string {

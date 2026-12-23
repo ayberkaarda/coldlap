@@ -65,11 +65,9 @@ interface RowProps {
 
 function Row({ name, value, wide = false, children }: RowProps) {
   return (
-    <div className={wide ? "col-span-2" : ""}>
-      <div className="flex flex-wrap justify-between gap-x-2">
-        <dt>{name}</dt>
-        <dd className="font-bold">{value}</dd>
-      </div>
+    <div className={`flex flex-wrap content-start justify-between gap-x-2 ${wide ? "col-span-2" : ""}`}>
+      <dt>{name}</dt>
+      <dd className="font-bold">{value}</dd>
       {children}
     </div>
   );
@@ -79,12 +77,12 @@ function Row({ name, value, wide = false, children }: RowProps) {
 function Bar({ part }: { readonly part: number }) {
   const size = Math.min(1, Math.abs(part)) * 50;
   return (
-    <div aria-hidden="true" className="relative mt-1 h-1.5 bg-[#dfe5e6]">
+    <dd aria-hidden="true" className="relative mt-1 h-1.5 w-full bg-[#dfe5e6]">
       <div
         className="absolute h-full bg-car"
         style={{ left: `${String(part < 0 ? 50 - size : 50)}%`, width: `${String(size)}%` }}
       />
       <div className="absolute -top-0.5 left-1/2 h-2.5 w-0.5 -translate-x-1/2 bg-ink" />
-    </div>
+    </dd>
   );
 }

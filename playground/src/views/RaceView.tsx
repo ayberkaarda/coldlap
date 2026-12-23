@@ -115,7 +115,7 @@ export function RaceView({ size, sceneRoad, rival, onEnd }: Props) {
     };
   }, [racer, onEnd]);
 
-  const root = useKeptFocus("race");
+  const root = useKeptFocus<HTMLDivElement>("race");
   useEffect(() => {
     root.current?.querySelector<HTMLElement>("[data-first]")?.focus({ preventScroll: true });
   }, [root]);
@@ -164,6 +164,7 @@ export function RaceView({ size, sceneRoad, rival, onEnd }: Props) {
         headline={raceHeadline(words, race, rival, touch)}
         tall={tall}
         width={titleWidth(size)}
+        live
       >
         {tall && <Figures speed={pose.speed} time={time} small />}
       </Title>

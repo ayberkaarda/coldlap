@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { StrokeBuilder } from "../draw/stroke.ts";
 import { PadPainter } from "../scene/pad.ts";
 import { Stage } from "./Stage.tsx";
@@ -9,7 +9,9 @@ interface PadProps {
   readonly height: number;
   /** Pixels per metre, so that the pad shows the same ground as the large map. */
   readonly scale: number;
-  readonly onStroke: (stroke: Float64Array) => void;
+  /** Gets the stroke and the place of this area on the page. */
+  readonly onStroke: (stroke: Float64Array, box: DOMRect) => void;
+  readonly paused: boolean;
   /** Called for a tap, which is too short to be a road. */
   readonly onTap: () => void;
 }
@@ -17,10 +19,17 @@ interface PadProps {
 /** Shorter lines, in metres, are a tap. */
 const SHORTEST = 14;
 
+function usePaused(painter: PadPainter, paused: boolean): void {
+  useEffect(() => {
+    painter.paused = paused;
+  }, [painter, paused]);
+}
+
 /** The small drawing area of the wide page. What is drawn here is the road. */
-export function Pad({ width, height, scale, onStroke, onTap }: PadProps) {
+export function Pad({ width, height, scale, paused, onStroke, onTap }: PadProps) {
   const { text } = useWords();
   const painter = useMemo(() => new PadPainter(scale, width, height), [scale, width, height]);
+  usePaused(painter, paused);
   const stroke = useRef<StrokeBuilder | null>(null);
   const [drawing, setDrawing] = useState(false);
 
@@ -51,14 +60,14 @@ export function Pad({ width, height, scale, onStroke, onTap }: PadProps) {
         onPointerMove={(event) => {
           if (stroke.current !== null) add(event);
         }}
-        onPointerUp={() => {
+        onPointerUp={(event) => {
           const drawn = stroke.current;
           if (drawn === null) return;
           stroke.current = null;
           setDrawing(false);
           painter.setStroke(null);
           if (drawn.length < SHORTEST) onTap();
-          else onStroke(drawn.points);
+          else onStroke(drawn.points, event.currentTarget.getBoundingClientRect());
         }}
       />
       {drawing ? (
@@ -80,13 +89,15 @@ export function Pad({ width, height, scale, onStroke, onTap }: PadProps) {
 interface PadButtonProps {
   readonly width: number;
   readonly height: number;
+  readonly paused: boolean;
   readonly onOpen: () => void;
 }
 
 /** On a phone the area is too small for a finger, so it opens the large map. */
-export function PadButton({ width, height, onOpen }: PadButtonProps) {
+export function PadButton({ width, height, paused, onOpen }: PadButtonProps) {
   const { text } = useWords();
   const painter = useMemo(() => new PadPainter(4, width, height), [width, height]);
+  usePaused(painter, paused);
   return (
     <div className="sheet relative" style={{ width, height }}>
       <div aria-hidden="true">

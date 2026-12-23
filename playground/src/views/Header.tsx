@@ -89,13 +89,15 @@ interface TitleProps {
   readonly width: number;
   /** A plain background, so that nothing on the map runs through the text. */
   readonly plate?: boolean;
+  /** Screen readers announce a new text. Not wanted for texts that change by themselves. */
+  readonly live?: boolean;
   /** Free space in the upper right corner that the text flows around. */
   readonly corner?: { readonly width: number; readonly height: number };
   /** Stands below the text, and never higher than on a page with two lines of text. */
   readonly children?: ReactNode;
 }
 
-export function Title({ headline, tall, width, plate = false, corner, children }: TitleProps) {
+export function Title({ headline, tall, width, plate = false, live = false, corner, children }: TitleProps) {
   const place = tall ? "top-[46px] left-5" : "top-[78px] left-10";
   const background = plate
     ? `w-fit bg-sheet ${tall ? "shadow-[0_0_0_6px_var(--color-sheet)]" : "shadow-[0_0_0_10px_var(--color-sheet)]"}`
@@ -105,7 +107,7 @@ export function Title({ headline, tall, width, plate = false, corner, children }
       className={`pointer-events-none absolute ${place} ${background}`}
       style={{ maxWidth: width }}
     >
-      <div aria-live="polite" className={children ? "min-h-[110px] pb-1.5" : ""}>
+      <div aria-live={live ? "polite" : "off"} className={children ? "min-h-[110px] pb-1.5" : ""}>
         {corner !== undefined && <div className="float-right" style={corner} />}
         <h1 className={`headline ${tall ? "text-[22px]/[26px]" : "text-[30px]/[36px]"}`}>
           {headline.title}
