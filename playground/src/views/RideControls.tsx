@@ -72,6 +72,8 @@ export function RideControls(props: Props) {
   );
   const example = isOwnRoad && <Quiet onClick={props.onExample}>{text.exampleRoad}</Quiet>;
   const share = isOwnRoad && <ShareButton />;
+  // The steps take the place of the example, so that the row does not get longer.
+  const canStep = clock.paused && !clock.isOver;
   const why = (
     <button
       type="button"
@@ -111,7 +113,7 @@ export function RideControls(props: Props) {
           <div className="button-row flex gap-2">
             {why}
             {play}
-            {clock.paused && !clock.isOver ? steps : example}
+            {canStep ? steps : example}
           </div>
           <div className="button-row mt-2 flex gap-2">
             {sensors}
@@ -135,23 +137,22 @@ export function RideControls(props: Props) {
       <div className="absolute right-8" style={{ top: map.top + map.height + 8 }}>
         {roadChoice}
       </div>
-      <div className="absolute right-10 bottom-9 left-10 flex items-end gap-5">
-        {pad}
-        <div className="flex flex-1 flex-wrap items-end gap-2.5">
+      <div className="absolute right-10 bottom-9 left-10 grid grid-cols-[auto_1fr_auto] grid-rows-[1fr_auto] items-end gap-x-5">
+        <div className="row-span-2">{pad}</div>
+        {/* Above the buttons, so that it takes no width from them. */}
+        <div className="col-span-2 mb-3.5 justify-self-end">{sensorPanel}</div>
+        <div className="wide-row flex flex-wrap items-end">
           <Quiet first onClick={props.onMap}>
             {text.drawOnMap}
           </Quiet>
           {play}
-          {clock.paused && steps}
+          {canStep && steps}
           {sensors}
           {race}
           {share}
-          {example}
+          {!canStep && example}
         </div>
-        <div className="flex flex-col items-end gap-3.5">
-          {sensorPanel}
-          {why}
-        </div>
+        {why}
       </div>
     </>
   );

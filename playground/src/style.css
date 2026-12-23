@@ -128,6 +128,30 @@
     cursor: default;
   }
 
+  /* All the buttons beside the drawing area fit in one line from 1280 pixels on. */
+  .wide-row {
+    gap: 10px;
+  }
+
+  .wide-row > .button-step {
+    padding: 0 12px;
+  }
+
+  @media (width < 1440px) {
+    .wide-row {
+      gap: 8px;
+    }
+
+    .wide-row > .button {
+      padding: 0 10px;
+      font-size: 15px;
+    }
+
+    .wide-row > .button-step {
+      padding: 0 6px;
+    }
+  }
+
   /* Buttons that share a row on a narrow screen. */
   .button-row > .button {
     flex: 1 1 0;
