@@ -124,6 +124,10 @@ describe("why it is slow", () => {
         const facts = sectionFacts(tr, section);
         expect(facts.length).toBeGreaterThan(0);
         expect(facts.length).toBeLessThanOrEqual(2);
+        // On a narrow phone a fact has one line.
+        for (const fact of [...facts, ...sectionFacts(en, section)]) {
+          expect(fact.length).toBeLessThanOrEqual(52);
+        }
         expect(facts.join()).not.toMatch(/NaN|Infinity|[{}]/);
       }
     }

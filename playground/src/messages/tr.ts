@@ -163,7 +163,7 @@ export const tr = {
   factBrakesEarly: "Frene referanstan {metres}\u00a0m önce basıyor.",
   factBrakesLate: "Frene referanstan {metres}\u00a0m sonra basıyor.",
   factSlowBend: "Virajı {own}\u00a0km/sa ile dönüyor, referans {reference}.",
-  factFastBend: "Virajın en yavaş yerinde referanstan {gap}\u00a0km/sa hızlı.",
+  factFastBend: "En yavaş yerinde referanstan {gap}\u00a0km/sa hızlı.",
   factThrottle: "Çıkışta ortalama gaz %{own}, referansta %{reference}.",
   factMean: "Bu bölümde ortalaması {own}\u00a0km/sa, referansın {reference}.",
   factRadius: "{radius}\u00a0m yarıçaplı viraj, en düşük hız {speed}\u00a0km/sa.",
