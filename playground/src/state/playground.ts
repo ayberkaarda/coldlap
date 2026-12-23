@@ -127,6 +127,7 @@ export class Playground {
       this.#set({ badLink: true });
       return false;
     }
+    this.#set({ badLink: false });
     this.#open({
       id: ++this.#opened,
       kind: "shared",
@@ -150,6 +151,7 @@ export class Playground {
     const [x = 0, y = 0] = result.track.points;
     const toCentimetres = (value: number) => Math.round(value * CENTIMETRES) / CENTIMETRES;
     this.sources.setAddress(encodeTrack(track));
+    this.#set({ badLink: false });
     this.#open({
       id: ++this.#opened,
       kind: "drawn",
@@ -164,7 +166,7 @@ export class Playground {
 
   #open(road: Road): void {
     const attempts = this.#state.attempts.map(() => null);
-    this.#set({ road, lap: null, attempts, failed: false, badLink: false });
+    this.#set({ road, lap: null, attempts, failed: false });
     void this.#driveNewest();
   }
 

@@ -223,6 +223,15 @@ export class RideScene implements Painter {
     c.restore();
   }
 
+  /** The camera stays at the place where a car left the road, and the car slides away from it. */
+  #watched(): Pose | null {
+    const { rider, clock } = this;
+    if (rider === null) return null;
+    const { lap } = rider;
+    if (lap.ending === "left_road" && clock.time >= lap.end) return lap.poses[lap.driven - 1] ?? null;
+    return lap.at(clock.time);
+  }
+
   #aim(pose: Pose | null): Camera {
     const { width, height, focal, centreY, pitch, distance } = this.#layout;
     const camera = this.#camera;
@@ -257,7 +266,7 @@ export class RideScene implements Painter {
   #paintScene(c: CanvasRenderingContext2D): void {
     const { width, height } = this.#layout;
     const pose = this.rider?.lap.at(this.clock.time) ?? null;
-    const camera = this.#aim(pose);
+    const camera = this.#aim(this.#watched());
     const closeness = clamp((this.#height - 0.15) / 0.6);
     const detail = detailControl.level;
     const frame: Frame = { c, camera, width, height, detail, closeness };

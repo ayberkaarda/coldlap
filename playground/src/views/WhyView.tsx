@@ -14,6 +14,7 @@ import { RideScene } from "../scene/ride.ts";
 import { placeSigns, type SignRoom } from "../scene/signs.ts";
 import { fill } from "../words/format.ts";
 import { bendName, sectionFacts, whyFigure, whyHeadline } from "../words/why.ts";
+import { reached } from "../words/ride.ts";
 import { Tabs, TallTop, Title, WideTop } from "./Header.tsx";
 import type { PageProps } from "./page-props.ts";
 import { isRoomy } from "./sizes.ts";
@@ -90,7 +91,7 @@ export function WhyView({ size, road, sceneRoad, lap, onView }: Props) {
     const clock = new Clock();
     const [worst] = study.worst;
     const metre = !study.finished || worst === undefined ? study.end : placeOf(study, worst);
-    clock.time = study.own.time[metre] ?? 0;
+    clock.time = metre < study.end ? (study.own.time[metre] ?? 0) : own.end;
     clock.paused = true;
     const made = new RideScene(clock);
     made.marks = "fresh";
@@ -168,9 +169,10 @@ export function WhyView({ size, road, sceneRoad, lap, onView }: Props) {
   const section = sectionAt(study, metre);
   const hasLeft = lap.ending === "left_road" && metre >= study.end;
   const place = placeName(section);
+  const shownMetre = number(hasLeft ? reached(lap) : metre);
   const facts = section === null ? [] : sectionFacts(words, section);
   const speeds = {
-    metre: number(metre),
+    metre: shownMetre,
     place,
     speed: number((study.own.speed[metre] ?? 0) * 3.6),
   };
@@ -319,7 +321,7 @@ export function WhyView({ size, road, sceneRoad, lap, onView }: Props) {
             className="absolute top-[327px] text-[15px]/[22px] font-semibold tabular-nums"
             style={{ left: boxes.curves.right + 25 }}
           >
-            {fill(text.metreShown, { metre: number(metre) })}
+            {fill(text.metreShown, { metre: shownMetre })}
           </p>
         )}
         {tall ? (

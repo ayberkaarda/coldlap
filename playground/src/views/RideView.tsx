@@ -249,7 +249,7 @@ export function RideView(props: Props) {
       : clock.paused
         ? text.resume
         : text.pause;
-  const line = lap === null && road.reference !== null ? text.preparing : referenceLine(words, lap, road.reference, isOver);
+  const line = lap === null && road.reference !== null && !state.failed ? text.preparing : referenceLine(words, lap, road.reference, isOver);
 
   const left = lap?.ending === "left_road" && isOver;
   const shownPose = left && own !== null ? (own.poses[own.driven - 1] ?? pose) : pose;
