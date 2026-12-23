@@ -44,7 +44,7 @@ export const en: Messages = {
   stepBackName: "−1 s, one second back",
   stepAhead: "+1 s",
   stepAheadName: "+1 s, one second ahead",
-  sensors: "What it sees",
+  sensors: "What it measures",
   driveYourself: "Your turn",
   share: "Share",
   shareCopied: "Link copied.",
