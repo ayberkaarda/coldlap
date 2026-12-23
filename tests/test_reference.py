@@ -6,7 +6,7 @@ import pytest
 from coldlap.evaluate.laps import drive_laps
 from coldlap.reference import compute
 from coldlap.reference.compute import NoReference, Reference, compute_reference
-from coldlap.reference.drivers import pursuit_driver, tracking_driver
+from coldlap.reference.drivers import baseline_driver, tracking_driver
 from coldlap.reference.line import line_at, minimum_curvature, speed_profile
 from coldlap.reference.optimal import Margins, SolverError, plan_lap
 from coldlap.sim import vehicle as car
@@ -77,9 +77,7 @@ def test_references_are_driven_and_beat_the_hand_written_driver() -> None:
     # The plan and the lap in the simulator are two independent models of the same car.
     np.testing.assert_allclose(times, planned, rtol=0.01)
 
-    lines = [minimum_curvature(track, 0.3) for track in tracks]
-    speeds = [speed_profile(line, 0.75 * car.GRIP) for line in lines]
-    hand = drive_laps(TrackSet(tracks), pursuit_driver(lines, speeds))
+    hand = drive_laps(TrackSet(tracks), baseline_driver(tracks))
     assert hand.finished.all()
     assert (times < hand.time).all()
 

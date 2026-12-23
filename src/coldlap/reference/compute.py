@@ -6,13 +6,13 @@ from dataclasses import dataclass
 from functools import partial
 
 import numba
-import numpy as np
-from pydantic import BaseModel, ConfigDict
 
 from coldlap import provenance
 from coldlap.evaluate.laps import drive_laps
 from coldlap.reference.drivers import tracking_driver
-from coldlap.reference.optimal import Margins, Plan, SolverError, plan_lap
+from coldlap.reference.optimal import Margins, SolverError, plan_lap
+from coldlap.reference.plan import Plan
+from coldlap.reference.times import ReferenceTimes
 from coldlap.track import Track, TrackSet
 from coldlap.track.generate import Split, generate
 
@@ -63,25 +63,6 @@ def compute_reference(track: Track) -> Reference | NoReference:
             return Reference(plan, margins, float(laps.time[0]), unsolved, rejected)
         rejected += 1
     return NoReference(unsolved, rejected)
-
-
-class ReferenceTimes(BaseModel):
-    """Reference lap times of the first tracks of a split, for the evaluation."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    split: str
-    times: tuple[float | None, ...]
-    """Seconds per track, or None where no reference was found."""
-    attempts: tuple[int, ...]
-    """Attempts per track, including the successful one."""
-    unsolved: int
-    rejected: int
-    origin: provenance.Provenance
-
-    def array(self) -> np.ndarray[tuple[int], np.dtype[np.float64]]:
-        """Times with NaN where there is no reference."""
-        return np.array([np.nan if t is None else t for t in self.times])
 
 
 def _numbered(split: Split, index: int) -> tuple[float | None, int, int]:

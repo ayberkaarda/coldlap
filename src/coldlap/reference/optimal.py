@@ -15,6 +15,7 @@ import numpy as np
 
 from coldlap.compiled import Floats
 from coldlap.reference.line import minimum_curvature, speed_profile
+from coldlap.reference.plan import Plan
 from coldlap.sim import vehicle as car
 from coldlap.track import Track
 
@@ -27,20 +28,6 @@ class Margins:
     """Share of the grip that may be used."""
     edge: float
     """Metres between the side of the car and the edge of the road."""
-
-
-@dataclass(frozen=True, eq=False)
-class Plan:
-    """A planned lap. All arrays have one value per node, plus one at the finish line."""
-
-    time: Floats
-    offset: Floats
-    angle: Floats
-    """Heading of the car minus the direction of the road."""
-    speed: Floats
-    steer: Floats
-    push: Floats
-    """Acceleration by engine or brakes, in m/s²."""
 
 
 class SolverError(RuntimeError):

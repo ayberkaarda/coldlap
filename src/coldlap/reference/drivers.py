@@ -10,14 +10,19 @@ import numpy as np
 from coldlap.compiled import Floats, Ints
 from coldlap.evaluate.laps import Driver
 from coldlap.learn.driving import DECISION_TIME
-from coldlap.reference.line import RacingLine
-from coldlap.reference.optimal import Plan
+from coldlap.reference.line import RacingLine, minimum_curvature, speed_profile
+from coldlap.reference.plan import Plan
 from coldlap.sim import vehicle as car
 from coldlap.sim.batch import Fleet
+from coldlap.track import Track
 
 STIFFNESS = 3.5
 """How fast an error in the position is corrected, in 1/s."""
 SPEED_GAIN = 4.0
+
+PURSUIT_GRIP = 0.75
+"""Share of the grip that the hand-written driver plans with. Chosen on validation tracks."""
+PURSUIT_EDGE = 0.3
 
 
 def _stacked(rows: Sequence[Floats]) -> Floats:
@@ -115,3 +120,9 @@ def pursuit_driver(lines: Sequence[RacingLine], speeds: Sequence[Floats]) -> Dri
         return np.column_stack([(steer / car.MAX_STEER).clip(-1.0, 1.0), _pedal(force, now)])
 
     return drive
+
+
+def baseline_driver(tracks: Sequence[Track]) -> Driver:
+    """The hand-written driver for a set of tracks, one car each."""
+    lines = [minimum_curvature(track, PURSUIT_EDGE) for track in tracks]
+    return pursuit_driver(lines, [speed_profile(line, PURSUIT_GRIP * car.GRIP) for line in lines])

@@ -1,19 +1,34 @@
 """Command line of the project."""
 
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
-import numpy as np
 import typer
 
 from coldlap import __version__, provenance
 from coldlap.bench import simulator_speed
-from coldlap.evaluate.laps import drive_laps
+from coldlap.evaluate.study import Entry, run_study, table
 from coldlap.learn import training
+from coldlap.reference.drivers import baseline_driver
+from coldlap.reference.times import ReferenceTimes
 from coldlap.track import TrackSet
+from coldlap.track.drawing import repair
 from coldlap.track.generate import Split, generate
+from coldlap.track.hand import drawings
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, pretty_exceptions_enable=False)
+
+
+def _split(name: str | Split) -> Split:
+    """Read the name of a split. Default values arrive here as they are."""
+    if isinstance(name, Split):
+        return name
+    try:
+        return Split[name.upper()]
+    except KeyError as error:
+        known = ", ".join(split.name.lower() for split in Split)
+        raise typer.BadParameter(f"{name} is not one of {known}") from error
 
 
 @app.callback()
@@ -40,7 +55,7 @@ def bench(
 @app.command()
 def track(
     index: Annotated[int, typer.Argument(min=0, help="Number of the track.")],
-    split: Annotated[Split, typer.Option(parser=lambda name: Split[name.upper()])] = Split.TRAIN,
+    split: Annotated[Split, typer.Option(parser=_split)] = Split.TRAIN,
     level: Annotated[float | None, typer.Option(min=0.0, max=1.0)] = None,
 ) -> None:
     """Describe a generated track."""
@@ -71,27 +86,69 @@ def train(
     typer.echo(training.train(training.load_config(config), seed, folder, threads, report))
 
 
+class Baseline(StrEnum):
+    """Drivers to compare with that need no training."""
+
+    PURSUIT = "pursuit"
+
+
 @app.command()
 def evaluate(
-    policy: Annotated[Path, typer.Argument(exists=True, dir_okay=False)],
+    policies: Annotated[
+        list[Path] | None, typer.Argument(exists=True, dir_okay=False, help="One per seed.")
+    ] = None,
+    split: Annotated[Split, typer.Option(parser=_split)] = (Split.VALIDATION),
     tracks: Annotated[int, typer.Option(min=1)] = 200,
-    level: Annotated[float | None, typer.Option(min=0.0, max=1.0)] = None,
+    references: Annotated[Path | None, typer.Option(help="File of the reference command.")] = None,
+    baseline: Annotated[Baseline | None, typer.Option(help="Instead of policies.")] = None,
+    name: Annotated[str, typer.Option(help="Name of the result.")] = "policies",
+    output: Annotated[Path | None, typer.Option(help="JSON file for the result.")] = None,
 ) -> None:
-    """Drive one lap on each validation track."""
-    stored = training.load_policy(policy)
-    driver = training.as_driver(stored.policy, stored.config.driving.hidden_inputs)
-    chosen = TrackSet([generate(Split.VALIDATION, i, level) for i in range(tracks)])
-    laps = drive_laps(chosen, driver)
-    typer.echo(f"finished    {laps.finishing_rate:7.1%} of {tracks} tracks")
-    if laps.finished.any():
-        speed = chosen.length[laps.finished] / laps.time[laps.finished]
-        typer.echo(f"mean speed  {float(np.median(speed)):7.2f} m/s (median of the finished laps)")
+    """Drive one lap per track with every policy and summarise the results."""
+    if split is Split.DRAWING:
+        strokes, refused = drawings(tracks)
+        repaired = [repair(stroke).track for stroke in strokes]
+        chosen = TrackSet([track for track in repaired if track is not None])
+        typer.echo(f"{refused} drawings before the last of these {tracks} were refused")
+    else:
+        chosen = TrackSet([generate(split, i) for i in range(tracks)])
+
+    reference = None
+    if references is not None:
+        known = ReferenceTimes.model_validate_json(references.read_text(encoding="utf-8"))
+        if known.split != split.name.lower():
+            raise typer.BadParameter(f"the references belong to the split {known.split}")
+        reference = known.array()[:tracks]
+
+    if baseline is not None:
+        entries = [Entry(0, baseline_driver(chosen.tracks), provenance.collect())]
+        decisions = 0
+    elif policies:
+        stored = [training.load_policy(file) for file in policies]
+        if len({(one.config.model_dump_json(), one.decisions) for one in stored}) > 1:
+            raise typer.BadParameter("the policies were trained with different settings")
+        entries = [
+            Entry(
+                one.seed,
+                training.as_driver(one.policy, one.config.driving.hidden_inputs),
+                one.origin,
+            )
+            for one in stored
+        ]
+        decisions = stored[0].decisions
+    else:
+        raise typer.BadParameter("name policies or a baseline")
+
+    result = run_study(name, split.name.lower(), chosen, entries, decisions, reference)
+    typer.echo(table([result]))
+    if output is not None:
+        output.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
 
 
 @app.command()
 def reference(
     file: Annotated[Path, typer.Argument(help="JSON file for the lap times.")],
-    split: Annotated[Split, typer.Option(parser=lambda name: Split[name.upper()])],
+    split: Annotated[Split, typer.Option(parser=_split)],
     tracks: Annotated[int, typer.Option(min=1)] = 200,
     workers: Annotated[int, typer.Option(min=1, help="Processes.")] = 8,
 ) -> None:
