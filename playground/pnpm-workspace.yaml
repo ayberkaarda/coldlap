@@ -1,0 +1,3 @@
+allowBuilds:
+  # A dependency of onnxruntime-web; its script only prints a notice.
+  protobufjs: false
