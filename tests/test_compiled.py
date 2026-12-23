@@ -16,4 +16,4 @@ def test_every_state_of_the_code_has_its_own_cache(tmp_path: Path) -> None:
 
 
 def test_the_cache_is_in_use() -> None:
-    assert "compiled-" in str(config.CACHE_DIR)
+    assert "compiled-" in str(config.CACHE_DIR)  # type: ignore[attr-defined]

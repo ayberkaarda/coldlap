@@ -35,7 +35,8 @@ if "NUMBA_CACHE_DIR" not in os.environ:
     # Numba only notices changes in the file of a function, not in functions that it calls from
     # other files. It would then go on with the old physics. Each state of the code gets a cache.
     _package = Path(__file__).parent
-    numba_config.CACHE_DIR = str(_package / "__pycache__" / f"compiled-{source_digest(_package)}")
+    cache = _package / "__pycache__" / f"compiled-{source_digest(_package)}"
+    numba_config.CACHE_DIR = str(cache)  # type: ignore[attr-defined]
 
 
 def kernel[F: Callable[..., object]](function: F) -> F:
