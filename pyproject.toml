@@ -72,6 +72,11 @@ warn_unreachable = true
 module = ["numba.*", "casadi.*", "scipy.*", "pyarrow.*", "onnx.*", "onnxruntime.*", "onnxscript.*"]
 ignore_missing_imports = true
 
+[[tool.mypy.overrides]]
+module = "tests.*"
+# Parts of PyTorch have no types.
+disallow_untyped_calls = false
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--strict-markers --strict-config"
