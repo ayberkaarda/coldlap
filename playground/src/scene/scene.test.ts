@@ -1,0 +1,146 @@
+import { describe, expect, test, vi } from "vitest";
+import { lapWith, oval } from "../testing.ts";
+import { Camera, polygon, type Spot } from "./camera.ts";
+import { Clock } from "./clock.ts";
+import { RecordedLap } from "./lap.ts";
+import { mapScale, rideLayout, scaleFor } from "./layout.ts";
+import { boundsOf, centred, liftPose, placePose, toScene, toTrack } from "./placement.ts";
+import { SceneRoad } from "./road.ts";
+import { placeSigns, type SignRoom } from "./signs.ts";
+
+describe("camera", () => {
+  const camera = new Camera().place(0, 0, 2, 0, 0).lens(100, 200, 150);
+
+  test("sees a point straight ahead in the middle and nearer ones lower", () => {
+    expect(camera.project(10, 0, 2)).toEqual([200, 150, 10]);
+    expect(camera.project(10, 0, 0)[1]).toBeCloseTo(170);
+    expect(camera.project(5, 0, 0)[1]).toBeCloseTo(190);
+    expect(camera.groundRow(10)).toBeCloseTo(170);
+    expect(camera.horizon).toBe(150);
+  });
+
+  test("has y down in the scene on its right", () => {
+    expect(camera.project(10, 1, 2)[0]).toBeCloseTo(210);
+    expect(camera.aside(10, 1)).toBeCloseTo(1);
+  });
+
+  test("is a plain map when it looks straight down", () => {
+    const above = new Camera().place(0, 0, 100, -Math.PI / 2, Math.PI / 2).lens(200, 0, 0);
+    const [x, y] = above.project(3, 4, 0);
+    expect(x).toBeCloseTo(6);
+    expect(y).toBeCloseTo(8);
+  });
+
+  test("cuts a polygon that reaches behind it", () => {
+    const pen = { moveTo: vi.fn(), lineTo: vi.fn() };
+    const road: Spot[] = [
+      [-5, -1, 0],
+      [20, -1, 0],
+      [20, 1, 0],
+      [-5, 1, 0],
+    ];
+    polygon(pen, camera, road);
+    const places = [...pen.moveTo.mock.calls, ...pen.lineTo.mock.calls].flat() as number[];
+    expect(places.every((value) => Number.isFinite(value) && Math.abs(value) < 1e4)).toBe(true);
+    pen.moveTo.mockClear();
+    polygon(pen, camera, road.map(([x, y, z]): Spot => [x - 30, y, z]));
+    expect(pen.moveTo).not.toHaveBeenCalled();
+  });
+});
+
+describe("placement", () => {
+  const track = oval();
+
+  test("centres a road and turns its long side with the screen", () => {
+    for (const wide of [true, false]) {
+      const { bounds } = new SceneRoad(track, centred(track, wide));
+      const width = bounds.right - bounds.left;
+      const height = bounds.bottom - bounds.top;
+      expect(width > height).toBe(wide);
+      expect(bounds.left + bounds.right).toBeCloseTo(0, 5);
+      expect(bounds.top + bounds.bottom).toBeCloseTo(0, 5);
+    }
+  });
+
+  test("goes there and back", () => {
+    const place = { turn: Math.PI / 2, x: 3, y: -7 };
+    const [x, y] = toTrack(place, ...toScene(place, 12, 5));
+    expect([x, y]).toEqual([expect.closeTo(12), expect.closeTo(5)]);
+    const pose = { x: 1, y: 2, heading: 0.4, speed: 9, steer: 0.1, pedal: 1, slip: 0, progress: 4 };
+    const back = liftPose(place, placePose(place, pose));
+    expect(back).toMatchObject({ x: expect.closeTo(1) as number, y: expect.closeTo(2) as number });
+    expect([back.heading, back.steer]).toEqual([expect.closeTo(0.4), 0.1]);
+  });
+
+  test("the map shows a whole road, and never more than its usual ground without need", () => {
+    const small = boundsOf([-10, -10, 10, 10]);
+    expect(scaleFor(1440, 900, small)).toBe(mapScale(1440, 900));
+    const large = { left: -200, right: 200, top: -30, bottom: 30 };
+    expect(400 * scaleFor(1440, 900, large)).toBeLessThan(1440);
+  });
+
+  test("the car stays above the panel on a phone", () => {
+    const { focal, centreY } = rideLayout("tall", 360, 640, 290);
+    expect(centreY + 0.165 * focal).toBeLessThan(640 - 290);
+  });
+});
+
+describe("laps and time", () => {
+  const track = oval();
+  const road = new SceneRoad(track, centred(track, true));
+
+  test("a car that left the road comes to rest beside it", () => {
+    const lap = new RecordedLap(lapWith(track, () => 15, "left_road", 30), road);
+    expect(lap.last).toBeGreaterThan(lap.end);
+    expect(lap.poses.at(-1)?.speed).toBe(0);
+  });
+
+  test("a finished lap rolls out and keeps its exact time", () => {
+    const recording = lapWith(track, () => 15);
+    const lap = new RecordedLap(recording, road);
+    expect(lap.end).toBe(recording.time);
+    expect(lap.at(lap.last).progress).toBeGreaterThan(track.length);
+  });
+
+  test("the clock stops at the end, repeats only when asked, and steps", () => {
+    const clock = new Clock();
+    clock.follow({ end: 2, last: 3 });
+    for (let i = 0; i < 80; i++) clock.advance(0.05);
+    expect([clock.time, clock.isOver]).toEqual([3, true]);
+    clock.step(-1);
+    expect([clock.time, clock.paused]).toEqual([2, true]);
+    clock.toggle();
+    expect([clock.time, clock.paused]).toEqual([0, false]);
+    clock.repeatAfter = 0.5;
+    for (let i = 0; i < 75; i++) clock.advance(0.05);
+    expect(clock.time).toBeLessThan(1);
+  });
+});
+
+describe("signs", () => {
+  const room: SignRoom = { width: 104, height: 50, left: 8, right: 1000, top: 60, taken: [] };
+
+  test("do not cover each other, however close their places are", () => {
+    const anchors = [
+      [500, 300],
+      [520, 305],
+      [540, 296],
+      [980, 200],
+    ] as const;
+    const signs = placeSigns(anchors, room);
+    expect(signs).toHaveLength(4);
+    signs.forEach((a, i) => {
+      expect(a.x + room.width).toBeLessThanOrEqual(room.right);
+      expect([a.stem.toX, a.stem.toY + 3]).toEqual(anchors[i]);
+      for (const b of signs.slice(i + 1)) {
+        const apart = Math.abs(a.x - b.x) >= room.width || Math.abs(a.y - b.y) >= room.height;
+        expect(apart).toBe(true);
+      }
+    });
+  });
+
+  test("keep out of the places that the page needs", () => {
+    const [sign] = placeSigns([[230, 200]], { ...room, taken: [[0, 0, 200, 190]] });
+    expect((sign?.x ?? 0) >= 200 || (sign?.y ?? 0) >= 190).toBe(true);
+  });
+});
