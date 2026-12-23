@@ -142,7 +142,7 @@ def evaluate(
     result = run_study(name, split.name.lower(), chosen, entries, decisions, reference)
     typer.echo(table([result]))
     if output is not None:
-        output.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+        output.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
 @app.command()
@@ -161,7 +161,7 @@ def reference(
             typer.echo(f"{done} of {tracks}")
 
     result = reference_times(split, tracks, workers, report)
-    file.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    file.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8", newline="\n")
     found = sum(time is not None for time in result.times)
     first = sum(n == 1 for n in result.attempts)
     typer.echo(f"references       {found} of {tracks}, {first} with the first attempt")
