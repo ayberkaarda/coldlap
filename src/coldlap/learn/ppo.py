@@ -13,10 +13,10 @@ import torch
 from pydantic import BaseModel, ConfigDict, Field
 from torch import Tensor, nn
 
-from direksiyon.compiled import Floats
-from direksiyon.learn.advantage import advantages
-from direksiyon.learn.environment import Environment
-from direksiyon.learn.policy import Bounds, Policy
+from coldlap.compiled import Floats
+from coldlap.learn.advantage import advantages
+from coldlap.learn.environment import Environment
+from coldlap.learn.policy import Bounds, Policy
 
 
 class PpoConfig(BaseModel):

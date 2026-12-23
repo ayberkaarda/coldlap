@@ -5,8 +5,8 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from direksiyon.track import InvalidTrackError, Reason, Track, find_problem, validated
-from direksiyon.track.generate import Split, generate
+from coldlap.track import InvalidTrackError, Reason, Track, find_problem, validated
+from coldlap.track.generate import Split, generate
 from tests.shapes import circle, stadium
 
 NUMBERS = st.integers(0, 2**40)

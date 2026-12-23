@@ -6,12 +6,12 @@ from typing import Annotated
 import numpy as np
 import typer
 
-from direksiyon import __version__, provenance
-from direksiyon.bench import simulator_speed
-from direksiyon.evaluate.laps import drive_laps
-from direksiyon.learn import training
-from direksiyon.track import TrackSet
-from direksiyon.track.generate import Split, generate
+from coldlap import __version__, provenance
+from coldlap.bench import simulator_speed
+from coldlap.evaluate.laps import drive_laps
+from coldlap.learn import training
+from coldlap.track import TrackSet
+from coldlap.track.generate import Split, generate
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, pretty_exceptions_enable=False)
 
@@ -24,7 +24,7 @@ def main() -> None:
 @app.command()
 def info() -> None:
     """Print the version and the record that results carry."""
-    typer.echo(f"direksiyon {__version__}")
+    typer.echo(f"coldlap {__version__}")
     typer.echo(provenance.collect().model_dump_json(indent=2))
 
 

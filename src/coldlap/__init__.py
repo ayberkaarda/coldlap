@@ -2,4 +2,4 @@
 
 from importlib.metadata import version
 
-__version__ = version("direksiyon")
+__version__ = version("coldlap")

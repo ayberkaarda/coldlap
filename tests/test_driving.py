@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from direksiyon.compiled import Floats
-from direksiyon.learn.driving import (
+from coldlap.compiled import Floats
+from coldlap.learn.driving import (
     ACTION_REPEAT,
     DECISION_TIME,
     CurriculumConfig,
@@ -11,9 +11,9 @@ from direksiyon.learn.driving import (
     RewardConfig,
     input_mask,
 )
-from direksiyon.sim import observation, road, vehicle
-from direksiyon.track import TrackSet
-from direksiyon.track.generate import Split, generate
+from coldlap.sim import observation, road, vehicle
+from coldlap.track import TrackSet
+from coldlap.track.generate import Split, generate
 from tests.shapes import circle
 
 SMALL = DrivingConfig(cars=32, tracks=24, seconds=4.0)

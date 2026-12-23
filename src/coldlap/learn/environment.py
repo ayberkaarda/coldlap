@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Protocol
 
-from direksiyon.compiled import Flags, Floats
+from coldlap.compiled import Flags, Floats
 
 
 @dataclass(frozen=True, eq=False)

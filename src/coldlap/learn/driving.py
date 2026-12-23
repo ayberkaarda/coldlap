@@ -8,12 +8,12 @@ import math
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
-from direksiyon.compiled import Flags, Floats, Ints
-from direksiyon.learn.environment import Step
-from direksiyon.sim import observation, vehicle
-from direksiyon.sim.batch import Fleet
-from direksiyon.track import TrackSet
-from direksiyon.track.generate import Split, generate
+from coldlap.compiled import Flags, Floats, Ints
+from coldlap.learn.environment import Step
+from coldlap.sim import observation, vehicle
+from coldlap.sim.batch import Fleet
+from coldlap.track import TrackSet
+from coldlap.track.generate import Split, generate
 
 ACTION_REPEAT = 2
 """Time steps for which an action is held. The policy decides 20 times per second."""

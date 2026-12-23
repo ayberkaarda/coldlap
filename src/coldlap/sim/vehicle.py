@@ -6,7 +6,7 @@ playground has a TypeScript version of this file.
 
 import math
 
-from direksiyon.compiled import Floats, kernel
+from coldlap.compiled import Floats, kernel
 
 TIME_STEP = 0.025
 WHEELBASE = 1.3

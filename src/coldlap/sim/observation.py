@@ -4,9 +4,9 @@ Nothing here identifies a track. Lap time, position and the distance driven are 
 purpose. Scaling belongs to the policy, because its statistics are exported with it.
 """
 
-from direksiyon.compiled import Floats
-from direksiyon.sim import road, vehicle
-from direksiyon.sim.batch import Fleet
+from coldlap.compiled import Floats
+from coldlap.sim import road, vehicle
+from coldlap.sim.batch import Fleet
 
 NAMES = (
     *(f"distance_{round(angle * 57.29577951308232):+d}" for angle in road.RAY_ANGLES),

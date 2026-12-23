@@ -8,8 +8,8 @@ import math
 
 import numpy as np
 
-from direksiyon.compiled import Floats, kernel
-from direksiyon.track.model import TrackArrays
+from coldlap.compiled import Floats, kernel
+from coldlap.track.model import TrackArrays
 
 SEARCH_BACK = 3
 SEARCH_AHEAD = 5

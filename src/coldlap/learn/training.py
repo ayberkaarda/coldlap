@@ -13,15 +13,15 @@ import torch
 from pydantic import BaseModel, ConfigDict, Field
 from torch.utils.tensorboard import SummaryWriter
 
-from direksiyon import provenance
-from direksiyon.compiled import Floats
-from direksiyon.evaluate.laps import Driver, drive_laps
-from direksiyon.learn.driving import DrivingConfig, DrivingEnvironment, input_mask
-from direksiyon.learn.policy import Policy
-from direksiyon.learn.ppo import Learner, PpoConfig
-from direksiyon.sim import observation
-from direksiyon.track import TrackSet
-from direksiyon.track.generate import Split, generate
+from coldlap import provenance
+from coldlap.compiled import Floats
+from coldlap.evaluate.laps import Driver, drive_laps
+from coldlap.learn.driving import DrivingConfig, DrivingEnvironment, input_mask
+from coldlap.learn.policy import Policy
+from coldlap.learn.ppo import Learner, PpoConfig
+from coldlap.sim import observation
+from coldlap.track import TrackSet
+from coldlap.track.generate import Split, generate
 
 FORMAT = 1
 

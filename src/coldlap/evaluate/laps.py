@@ -5,11 +5,11 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from direksiyon.compiled import Flags, Floats, Ints
-from direksiyon.learn.driving import ACTION_REPEAT
-from direksiyon.sim import observation, vehicle
-from direksiyon.sim.batch import Fleet
-from direksiyon.track import TrackSet
+from coldlap.compiled import Flags, Floats, Ints
+from coldlap.learn.driving import ACTION_REPEAT
+from coldlap.sim import observation, vehicle
+from coldlap.sim.batch import Fleet
+from coldlap.track import TrackSet
 
 type Driver = Callable[[Floats], Floats]
 """Maps observations, one row per car, to actions between -1 and 1."""

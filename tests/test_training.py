@@ -4,11 +4,11 @@ import numpy as np
 import pytest
 import torch
 
-from direksiyon.compiled import Floats
-from direksiyon.evaluate.laps import drive_laps
-from direksiyon.learn.driving import CurriculumConfig, DrivingConfig
-from direksiyon.learn.ppo import PpoConfig
-from direksiyon.learn.training import (
+from coldlap.compiled import Floats
+from coldlap.evaluate.laps import drive_laps
+from coldlap.learn.driving import CurriculumConfig, DrivingConfig
+from coldlap.learn.ppo import PpoConfig
+from coldlap.learn.training import (
     Progress,
     TrainingConfig,
     as_driver,
@@ -17,9 +17,9 @@ from direksiyon.learn.training import (
     stage_rounds,
     train,
 )
-from direksiyon.sim import observation, vehicle
-from direksiyon.track import TrackSet
-from direksiyon.track.generate import Split, generate
+from coldlap.sim import observation, vehicle
+from coldlap.track import TrackSet
+from coldlap.track.generate import Split, generate
 from tests.shapes import circle
 from tests.test_driving import _follow
 

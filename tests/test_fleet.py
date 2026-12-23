@@ -6,11 +6,11 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from direksiyon.compiled import Floats
-from direksiyon.sim import road, vehicle
-from direksiyon.sim.batch import Fleet
-from direksiyon.track import TrackSet
-from direksiyon.track.generate import Split, generate
+from coldlap.compiled import Floats
+from coldlap.sim import road, vehicle
+from coldlap.sim.batch import Fleet
+from coldlap.track import TrackSet
+from coldlap.track.generate import Split, generate
 from tests.plain_simulator import PlainCar
 from tests.shapes import circle
 

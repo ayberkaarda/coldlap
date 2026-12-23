@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from direksiyon.compiled import Floats
-from direksiyon.learn.environment import Step
+from coldlap.compiled import Floats
+from coldlap.learn.environment import Step
 
 
 class Target:

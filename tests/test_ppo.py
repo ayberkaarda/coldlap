@@ -6,9 +6,9 @@ import torch
 from hypothesis import given
 from hypothesis import strategies as st
 
-from direksiyon.learn.advantage import advantages
-from direksiyon.learn.policy import Bounds, Policy, Scaler
-from direksiyon.learn.ppo import Learner, PpoConfig
+from coldlap.learn.advantage import advantages
+from coldlap.learn.policy import Bounds, Policy, Scaler
+from coldlap.learn.ppo import Learner, PpoConfig
 from tests.problems import Endless, Regulator, Target
 
 

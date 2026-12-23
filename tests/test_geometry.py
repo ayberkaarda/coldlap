@@ -5,7 +5,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from direksiyon.track import geometry
+from coldlap.track import geometry
 from tests.shapes import circle, stadium
 
 
